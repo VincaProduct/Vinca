@@ -26,20 +26,22 @@ export const TERMS_OF_USE_HTML = `
     Singenagrahara, Huskur Post, Sarjapura Hobli, Phase II, Electronic City, Bengaluru, Karnataka 560100.
   </p>
   <ul ${UL}>
-    <li>AMFI Registered Mutual Fund Distributor (ARN-293401)</li>
-    <li>APMI Registered PMS Distributor (APRN09071)</li>
-    <li>Insurance Point of Sales Person (POSP code 1726204591)</li>
+    <li>AMFI-registered Mutual Fund Distributor (ARN-293401)</li>
+    <li>APMI-registered PMS Distributor (APRN09071)</li>
   </ul>
 </section>
 
 <section class="space-y-4">
   <h2 ${H2}>2. What we do, and what we don't</h2>
   <ul ${UL}>
-    <li>We are a <strong>distributor</strong> of mutual funds, Portfolio Management Services and insurance. We are
-      <strong>not</strong> an investment adviser registered with SEBI, and we don't charge you a fee for advice.</li>
+    <li>We distribute mutual funds (AMFI ARN-293401) and Portfolio Management Services (APMI APRN09071).</li>
+    <li>We are <strong>not</strong> an investment adviser registered with SEBI, and we do not offer financial planning.
+      Any suggestions we make are limited to mutual fund schemes (and PMS, as an APMI-registered distributor), based on
+      your risk profile. We don't charge you any fee.</li>
     <li>We are paid <strong>commission by the fund houses and product providers</strong> whose products you invest in
       through us. The commission on mutual funds is typically 0.3% to 1.2% a year, and it can differ between
-      products, which is a possible conflict of interest. Ask us and we will tell you what we earn on any product.</li>
+      products, which is a possible conflict of interest. Ask us and we will tell you what we earn on any product.
+      We deal only in Regular plans of mutual funds.</li>
     <li>Nothing on the Services is a personal recommendation, an offer, or a solicitation to buy or sell any
       security, fund or product.</li>
     <li>Mutual fund investments are subject to market risks. Read all scheme-related documents carefully.
@@ -84,20 +86,21 @@ export const TERMS_OF_USE_HTML = `
   <h2 ${H2}>6. Articles, emails and other content</h2>
   <ul ${UL}>
     <li>Our blog articles, emails, videos and events are for general information and education only.</li>
-    <li>Articles by members of the Vinca Expert Panel show the author's own views. We review them before publishing,
-      but they are not advice from Vinca Wealth.</li>
+    <li>Articles by Vinca Expert Panel members are for education only. They do not recommend any stock, mutual fund
+      scheme or other product, and they do not claim or promise returns. The views are the author's own. We check each
+      author and each article before publishing.</li>
     <li>Information may change after it is published, and may contain errors. We try to keep it accurate but can't
       guarantee it.</li>
   </ul>
 </section>
 
 <section class="space-y-4">
-  <h2 ${H2}>7. Compass and other calls with our team</h2>
+  <h2 ${H2}>7. Compass calls with our team</h2>
   <ul ${UL}>
-    <li>A Compass call or consultation is a conversation about your goals and our services. There is no obligation
-      to invest.</li>
-    <li>Any investment is made only after KYC and on the basis of the product's own documents (such as the Scheme
-      Information Document), which you should read.</li>
+    <li>A Compass call is a conversation with our team about your goals and how we can help you invest. There is no
+      obligation to invest.</li>
+    <li>Any investment is made only after KYC and risk profiling, and on the basis of the product's own documents
+      (such as the Scheme Information Document), which you should read.</li>
     <li>Your money goes directly from your bank account to the fund house or product provider. We never collect
       investment money into our own account.</li>
   </ul>
@@ -107,8 +110,8 @@ export const TERMS_OF_USE_HTML = `
   <h2 ${H2}>8. Emails and messages</h2>
   <ul ${UL}>
     <li>We may contact you about your account and the Services you use.</li>
-    <li>We send newsletters and marketing messages only if you have agreed to receive them, and you can unsubscribe
-      at any time using the link in the message or by writing to us.</li>
+    <li>We may also send you emails about our tools and services. Every such email lets you unsubscribe, and you can
+      also write to us to stop them.</li>
     <li>How we handle your information is explained in our <a href="/privacy-policy">Privacy Policy</a>.</li>
   </ul>
 </section>
@@ -119,12 +122,14 @@ export const TERMS_OF_USE_HTML = `
   <ul ${UL}>
     <li>Post only content that you have the right to share, and that is true to the best of your knowledge.</li>
     <li>Don't post anything that is unlawful, misleading, defamatory, obscene, hateful or threatening; that infringes
-      someone else's copyright, trademark or privacy; that contains viruses or spam; that impersonates anyone; or that
-      promotes specific securities, promises returns, or gives tips.</li>
+      someone else's copyright, trademark or privacy; that contains viruses or spam; or that impersonates anyone.</li>
+    <li>Don't name stocks or mutual fund schemes to buy or sell, promise returns, or promote paid tips, courses or
+      unregistered advisers.</li>
     <li>Don't share personal financial details such as account numbers, PAN or passwords in posts.</li>
     <li>You keep ownership of what you post, and you give us a free, non-exclusive licence to show, edit for
       clarity or compliance, and keep it on the Services.</li>
     <li>We review posts and may decline, edit or remove any post, and suspend accounts, without notice.</li>
+    <li>Answers from our team on Raise are general education, not a recommendation for you.</li>
     <li>To report a post, write to the Grievance Officer (section 12).</li>
   </ul>
 </section>
@@ -168,6 +173,7 @@ export const TERMS_OF_USE_HTML = `
     For complaints about a mutual fund investment that we can't resolve, you can also contact the fund house, and then
     SEBI through SCORES (<a href="https://scores.sebi.gov.in" target="_blank" rel="noopener">scores.sebi.gov.in</a>) or the
     Online Dispute Resolution portal (<a href="https://smartodr.in" target="_blank" rel="noopener">smartodr.in</a>).
+    For PMS, contact the portfolio manager first, then SCORES or SMART ODR.
   </p>
 </section>
 

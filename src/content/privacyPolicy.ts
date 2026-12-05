@@ -22,7 +22,7 @@ export const PRIVACY_POLICY_HTML = `
 <section class="space-y-4">
   <h2 ${H2}>1. Who is responsible for your data</h2>
   <p>
-    Vinca Investment Private Limited, CIN U65999KA2022PTC169569, AMFI Registered Mutual Fund Distributor (ARN-293401),
+    Vinca Investment Private Limited, CIN U65999KA2022PTC169569, AMFI-registered Mutual Fund Distributor (ARN-293401),
     registered office at 183/8, Adjacent to Daddy's Elixir Apartment, Singenagrahara, Huskur Post, Sarjapura Hobli,
     Phase II, Electronic City, Bengaluru, Karnataka 560100. Contact: support@vincawealth.com, +91 73868 09164.
   </p>
@@ -48,10 +48,15 @@ export const PRIVACY_POLICY_HTML = `
   <ul ${UL}>
     <li>Information you enter, such as your age, income, expenses, investments, goals, insurance and other answers in
       our calculators and checklists.</li>
-    <li>Your phone number and answers when you book a Compass call or consultation.</li>
+    <li>Your phone number and answers when you book a Compass call.</li>
     <li>Questions and posts you share on Raise, and applications, profile details and articles if you join the
       Expert Panel.</li>
     <li>Your email address if you subscribe to our newsletter.</li>
+  </ul>
+  <p><strong>If you become a client</strong>:</p>
+  <ul ${UL}>
+    <li>Your KYC details (such as PAN, address, bank and nominee details) and your risk profile answers, used to open
+      your account and process transactions. We keep these records for as long as SEBI and AMFI rules require.</li>
   </ul>
   <p>We don't ask for passwords, bank account numbers or card details on the site. Calls with our team are not recorded.</p>
 </section>
@@ -63,7 +68,7 @@ export const PRIVACY_POLICY_HTML = `
     <li>To respond to you, arrange Compass calls and provide the services you ask for.</li>
     <li>To keep a record of you in our customer system so our team can help you.</li>
     <li>To understand how the site is used, measure our ads, fix problems and improve the Services.</li>
-    <li>To send you newsletters and marketing messages, only if you have agreed (see section 5).</li>
+    <li>To send you emails about our tools and services; you can unsubscribe at any time (see section 5).</li>
     <li>To meet legal and regulatory duties, including those of SEBI, AMFI and APMI, and to prevent misuse.</li>
   </ul>
   <p>We don't sell your personal data.</p>
@@ -76,7 +81,8 @@ export const PRIVACY_POLICY_HTML = `
     <li><strong>Google Tag Manager and Google Analytics</strong>, to understand site usage.</li>
     <li><strong>Google Ads</strong> and the <strong>Meta Pixel</strong>, to measure whether our ads lead to sign-ups and
       bookings and to show our ads to relevant people. We send them events such as "signed up" or "booked a call",
-      not your name, email, phone or financial details.</li>
+      never your financial details. These tools may use a scrambled (hashed) form of your email or phone number to
+      match a visit to their own users.</li>
     <li><strong>Zoho</strong>, for our customer records and site visit tracking.</li>
   </ul>
   <p>You can block or delete cookies in your browser settings. Some parts of the site may not work fully without them.</p>
@@ -87,8 +93,7 @@ export const PRIVACY_POLICY_HTML = `
   <ul ${UL}>
     <li>By signing in and using the Services, you agree that we can use your data for the purposes in section 3 that
       are needed to provide the Services.</li>
-    <li>We send marketing messages and newsletters only with your agreement, and every such message lets you
-      unsubscribe.</li>
+    <li>Every marketing email and newsletter lets you unsubscribe, and you can also write to us to stop them.</li>
     <li>You can withdraw your consent at any time by writing to support@vincawealth.com. Withdrawing it doesn't affect
       what was done before, and we may then be unable to provide some Services.</li>
   </ul>
@@ -101,7 +106,10 @@ export const PRIVACY_POLICY_HTML = `
       and file storage), Netlify (website hosting), Google (sign-in, analytics, advertising), Meta (advertising),
       Zoho (customer records and bookings) and email service providers.</li>
     <li><strong>Fund houses, PMS providers, insurers and KYC agencies</strong>, when you choose to invest or buy a
-      product through us.</li>
+      product through us, including IFANOW (our transaction platform) and the fund houses' registrars (CAMS,
+      KFintech).</li>
+    <li><strong>Insurance Samadhan</strong>, only if you ask for help with an insurance claim and agree to share your
+      details.</li>
     <li><strong>Regulators, courts and authorities</strong>, when the law requires it.</li>
   </ul>
   <p>
@@ -136,7 +144,8 @@ export const PRIVACY_POLICY_HTML = `
   <p>
     Data travels between your device and our servers over an encrypted (HTTPS) connection, and access to it is limited
     to people and providers who need it. No system is completely secure, so if you think your account has been misused,
-    secure your Google account and contact us straight away.
+    secure your Google account and contact us straight away. If a data breach affects your data, we will tell you
+    and the Data Protection Board of India.
   </p>
 </section>
 
