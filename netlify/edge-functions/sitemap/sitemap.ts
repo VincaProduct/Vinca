@@ -147,6 +147,13 @@ ${(events || []).map((event) => `  <url>
     <priority>0.3</priority>
   </url>
 
+  <!-- Terms of Use -->
+  <url>
+    <loc>${baseUrl}/terms</loc>
+    <changefreq>yearly</changefreq>
+    <priority>0.3</priority>
+  </url>
+
 </urlset>`;
 
   return new Response(sitemap, {

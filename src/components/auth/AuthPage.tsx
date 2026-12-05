@@ -258,6 +258,11 @@ const AuthPage = () => {
         <p style={{ fontSize: 12, color: 'var(--ui-text-faint)', marginTop: 32 }}>
           100% free. No spam. We never share your details.
         </p>
+        <p style={{ fontSize: 12, color: 'var(--ui-text-faint)', marginTop: 8, lineHeight: 1.5 }}>
+          By continuing, you agree to our{' '}
+          <a href="/terms" style={{ textDecoration: 'underline' }}>Terms of Use</a> and{' '}
+          <a href="/privacy-policy" style={{ textDecoration: 'underline' }}>Privacy Policy</a>.
+        </p>
       </div>
     </div>
   );
