@@ -34,9 +34,9 @@ const LOGO = `${SITE}/images/vinca-logo.webp`;
 const DEFAULT_IMAGE = `${SITE}/og-image.png`;
 const POSTS_PER_PAGE = 12;
 
-const LISTING_TITLE = "Vinca Wealth Blog | Mutual Funds, Investing & Financial Planning";
+const LISTING_TITLE = "Vinca Wealth Blog | Mutual Funds, Investing & Retirement";
 const LISTING_DESCRIPTION =
-  "Read expert articles on mutual funds, goal-based investing, wealth management, and financial planning from the Vinca Wealth team.";
+  "Read articles on mutual funds, goal-based investing and retirement from the Vinca Wealth team.";
 
 /** Old addresses that never had a post of their own (still linked or in Google) */
 const LEGACY_REDIRECTS: Record<string, string> = {

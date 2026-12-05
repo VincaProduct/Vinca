@@ -16,7 +16,7 @@ export const COMPANY = {
   cin: 'U65999KA2022PTC169569',
   insurancePosp: '1726204591',
   description:
-    'Vinca Wealth is a research-driven wealth management firm in Bengaluru (Bangalore), India, and an AMFI registered mutual fund distributor. We help families across India plan for retirement and financial freedom through goal-based mutual fund investing, portfolio monitoring and insurance planning.',
+    'Vinca Wealth (Vinca Investment Private Limited) is a research-driven, AMFI-registered Mutual Fund Distributor in Bengaluru (Bangalore), India. We help families across India plan for retirement and financial freedom through goal-based mutual fund investing, portfolio monitoring and insurance planning.',
   telephone: '+91-7386809164',
   email: 'support@vincawealth.com',
   address: {
@@ -37,7 +37,7 @@ export const COMPANY = {
     'https://www.youtube.com/@vincawealth9573',
   ],
   topics: [
-    'Wealth management',
+    'Mutual fund distribution',
     'Retirement planning',
     'Financial freedom planning',
     'Goal-based investing',
@@ -52,9 +52,9 @@ export const COMPANY = {
 /** Title (shown in Google and the browser tab) and description for each public page */
 export const PAGE_SEO: Record<string, { title: string; description: string }> = {
   '/': {
-    title: 'Vinca Wealth | Research-Driven Wealth Management in Bengaluru',
+    title: 'Vinca Wealth | AMFI-registered Mutual Fund Distributor in Bengaluru',
     description:
-      'Wealth management in Bengaluru for retirement planning and financial freedom. Goal-based mutual fund investing by an AMFI registered distributor.',
+      'Goal-based mutual fund investing for retirement, from Bengaluru to the rest of India. Vinca Wealth is an AMFI-registered Mutual Fund Distributor (ARN-293401).',
   },
   '/financial-freedom-calculator': {
     title: 'Financial Freedom Calculator: When Can You Retire? | Vinca Wealth',
@@ -92,7 +92,7 @@ export const HOME_FAQS: HomeFaq[] = [
   {
     question: 'Why should I invest with Vinca Wealth?',
     answer:
-      'We offer one-to-one consultation to maintain an equilibrium before investing your money. Our Wealth Managers acknowledge your financial goals and recommend investments that suit your goals, time horizon and risk profile.',
+      'We talk one-to-one with you before you invest. Our team understands your goals and suggests mutual fund schemes that suit your goals, time horizon and risk profile.',
   },
   {
     question: 'Do you charge any fee for Planning or Investing through VincaWealth?',
@@ -112,7 +112,7 @@ export const HOME_FAQS: HomeFaq[] = [
       "Yes, we have our app named 'Vinca Wealth' on the Google Play Store and 'Fund Connect' on the Apple App Store. You can use it to track your investments.",
   },
   {
-    question: 'Can I meet and talk to any Vinca Wealth Managers in person? If yes, when and how?',
+    question: 'Can I meet the Vinca Wealth team in person? If yes, when and how?',
     answer:
       'Yes, we do one-on-one meetings at our registered office in Bangalore or at a place of your choice in Bangalore. If you are outside Bangalore, we can connect on a Zoom call.',
   },

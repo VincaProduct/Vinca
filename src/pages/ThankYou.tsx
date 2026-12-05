@@ -14,7 +14,7 @@ const ThankYou = () => {
             Thank You!
           </h1>
           <p className="text-xl text-muted-foreground mb-8">
-            We've received your consultation request and appreciate your interest in our wealth management services.
+            We've received your request and our team will get in touch with you soon.
           </p>
         </div>
 

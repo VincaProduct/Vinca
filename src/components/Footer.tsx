@@ -85,20 +85,20 @@ const Footer = () => {
               </div>
             </div>
             <p className="text-muted-foreground max-w-md mb-4">
-              Research-driven wealth management from Bengaluru. Building
-              financial futures with confidence and expertise.
+              Research-driven mutual fund distributor from Bengaluru, helping
+              families invest for retirement.
             </p>
             <div className="text-sm text-muted-foreground space-y-1 mb-6">
+              <p className="font-medium text-foreground/80">Vinca Investment Private Limited (Vinca Wealth)</p>
               <p>
-                AMFI Registered Mutual Fund Distributor ·{" "}
+                AMFI-registered Mutual Fund Distributor ·{" "}
                 <span className="whitespace-nowrap">ARN-293401</span>
               </p>
               <p>
-                APMI Registered PMS Distributor ·{" "}
+                APMI-registered PMS Distributor ·{" "}
                 <span className="whitespace-nowrap">APRN09071</span>
               </p>
               <p>CIN: U65999KA2022PTC169569</p>
-              <p>Insurance POSP Code: 1726204591</p>
             </div>
           </div>
 

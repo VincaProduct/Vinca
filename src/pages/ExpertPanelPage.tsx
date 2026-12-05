@@ -51,7 +51,7 @@ const BENEFITS = [
 const STEPS = [
   { icon: Send, title: 'Apply', text: 'Sign in and tell us about yourself and what you want to write about.' },
   { icon: BadgeCheck, title: 'Get selected', text: 'Our team reviews every application. Not everyone is selected.' },
-  { icon: PenLine, title: 'Write', text: 'Write articles on retirement, investing, tax, insurance and financial planning.' },
+  { icon: PenLine, title: 'Write', text: 'Write educational articles on retirement, investing, tax and insurance.' },
   { icon: FileCheck2, title: 'Review', text: 'Every article goes through editorial and compliance review before it is published.' },
   { icon: Users, title: 'Publish', text: 'Approved articles go live under your name, and you can track how they perform.' },
 ];

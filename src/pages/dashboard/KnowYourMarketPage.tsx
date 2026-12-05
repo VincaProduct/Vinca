@@ -334,13 +334,13 @@ function CompassCta({ label }: { label: string }) {
     <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 p-5 rounded-2xl bg-slate-50 border border-slate-200">
       <div>
         <p className="font-semibold text-slate-900 text-sm">{label}</p>
-        <p className="text-xs text-slate-500 mt-0.5">Your wealth manager can help you pick the right products for your plan.</p>
+        <p className="text-xs text-slate-500 mt-0.5">Our team can help you choose mutual fund schemes that suit your plan.</p>
       </div>
       <button
         onClick={() => navigate('/dashboard/compass')}
         className="flex items-center gap-1.5 px-5 py-2.5 rounded-lg text-sm font-semibold text-white bg-emerald-600 hover:bg-emerald-700 transition flex-shrink-0"
       >
-        Talk to wealth manager <ArrowUpRight className="w-4 h-4" />
+        Talk to our team <ArrowUpRight className="w-4 h-4" />
       </button>
     </div>
   );
