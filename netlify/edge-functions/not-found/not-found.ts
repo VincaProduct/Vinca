@@ -17,6 +17,7 @@ const KNOWN_ROUTES: RegExp[] = [
   /^\/real-worth-calculator$/,
   /^\/auth(\/.*)?$/,
   /^\/privacy-policy$/,
+  /^\/terms$/,
   /^\/expert-panel$/,
   /^\/experts\/[a-z0-9-]+$/, // unknown handles show the page's own "not found"
   /^\/events(\/[^/]+(\/confirmation)?)?$/,
