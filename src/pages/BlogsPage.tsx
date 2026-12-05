@@ -44,18 +44,18 @@ const BlogsPage = () => {
   return (
     <div className="min-h-screen bg-background">
       <Helmet>
-        <title>Vinca Wealth Blog | Mutual Funds, Investing & Financial Planning</title>
-        <meta name="description" content="Read expert articles on mutual funds, goal-based investing, wealth management, and financial planning from the Vinca Wealth team." />
+        <title>Vinca Wealth Blog | Mutual Funds, Investing & Retirement</title>
+        <meta name="description" content="Read articles on mutual funds, goal-based investing and retirement from the Vinca Wealth team." />
         <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large" />
         <link rel="canonical" href="https://vincawealth.com/blog" />
         <meta property="og:type" content="website" />
         <meta property="og:url" content="https://vincawealth.com/blog" />
-        <meta property="og:title" content="Vinca Wealth Blog | Mutual Funds, Investing & Financial Planning" />
-        <meta property="og:description" content="Read expert articles on mutual funds, goal-based investing, wealth management, and financial planning from the Vinca Wealth team." />
+        <meta property="og:title" content="Vinca Wealth Blog | Mutual Funds, Investing & Retirement" />
+        <meta property="og:description" content="Read articles on mutual funds, goal-based investing and retirement from the Vinca Wealth team." />
         <meta property="og:site_name" content="Vinca Wealth" />
         <meta name="twitter:card" content="summary_large_image" />
-        <meta name="twitter:title" content="Vinca Wealth Blog | Mutual Funds, Investing & Financial Planning" />
-        <meta name="twitter:description" content="Read expert articles on mutual funds, goal-based investing, wealth management, and financial planning from the Vinca Wealth team." />
+        <meta name="twitter:title" content="Vinca Wealth Blog | Mutual Funds, Investing & Retirement" />
+        <meta name="twitter:description" content="Read articles on mutual funds, goal-based investing and retirement from the Vinca Wealth team." />
       </Helmet>
       <Header />
       {/* <BlogHero /> */}

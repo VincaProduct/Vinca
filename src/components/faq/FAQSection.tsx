@@ -46,7 +46,7 @@ const FAQSection = () => {
               Frequently Asked Questions
             </h2>
             <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
-              Get answers to common questions about our wealth management services and investment approach.
+              Answers to common questions about how we work and how we invest.
             </p>
           </div>
 
@@ -132,7 +132,7 @@ const FAQSection = () => {
               Still have questions?
             </h3>
             <p className="text-muted-foreground mb-4">
-              Our wealth management experts are here to help you make informed investment decisions.
+              Our team is here to help you make informed investment decisions.
             </p>
             <button
               onClick={() => {

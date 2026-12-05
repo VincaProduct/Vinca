@@ -17,13 +17,13 @@ const Logo = () => {
       <div className="relative">
         <img
           src={LIGHT_LOGO}
-          alt="Vinca Wealth - Financial planning and wealth management"
+          alt="Vinca Wealth - AMFI-registered Mutual Fund Distributor"
           className={`${imageClass} w-42 dark:hidden`}
           loading="eager"
         />
         <img
           src={DARK_LOGO}
-          alt="Vinca Wealth - Financial planning and wealth management"
+          alt="Vinca Wealth - AMFI-registered Mutual Fund Distributor"
           className={`${imageClass} w-44 mr-2 hidden dark:block`}
           loading="eager"
         />

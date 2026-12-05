@@ -672,7 +672,7 @@ function NextMoveChapter() {
           Book a consultation about your plan
         </p>
         <p style={{ fontSize: 15, color: 'rgba(255,255,255,0.85)', marginBottom: 28, lineHeight: 1.65 }}>
-          You've seen your gap. Book 30 minutes with a wealth manager who will go through your numbers with you and explain your options.
+          You've seen your gap. Book 30 minutes with our team to go through your numbers and your options.
         </p>
         <button
           onClick={() => window.location.href = '/dashboard/compass'}

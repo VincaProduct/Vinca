@@ -33,7 +33,7 @@ const ServicesSection = () => {
       icon: ShieldCheck
     },
     {
-      title: 'Compass — Dedicated Wealth Management',
+      title: 'Compass — One Person for Your Whole Plan',
       description: 'One expert who knows your complete financial picture and actively manages your retirement plan.',
       features: ['Dedicated wealth expert', 'Active portfolio oversight', 'Insurance and emergency fund coverage', 'Same-day responses'],
       icon: Compass

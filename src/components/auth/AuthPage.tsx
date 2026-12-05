@@ -177,10 +177,10 @@ const AuthPage = () => {
         ) : isConsultation ? (
           <>
             <h1 style={{ fontSize: 24, fontWeight: 700, color: 'var(--ui-text)', marginBottom: 8 }}>
-              Book your free consultation
+              Book a Compass call
             </h1>
             <p style={{ fontSize: 15, color: 'var(--ui-text-muted)', marginBottom: 32, lineHeight: 1.5 }}>
-              Sign in to schedule a call with a dedicated wealth manager. No commitment, no sales pitch.
+              Sign in to book a call with our team about your goals. No obligation to invest.
             </p>
           </>
         ) : blogContext ? (
