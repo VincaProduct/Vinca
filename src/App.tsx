@@ -87,15 +87,15 @@ const App = () => (
                 <Routes>
 
                   {/* PUBLIC ROUTES */}
-                  <Route path="/" element={<PublicRoute><Index /></PublicRoute>} />
+                  <Route path="/" element={<Index />} />
                   <Route path="/blog" element={<BlogsPage />} />
                   <Route path="/blog/:slug" element={<BlogsPage />} />
                   <Route path="/blog-preview" element={<BlogPreviewPage />} />
-                  <Route path="/thank-you" element={<PublicRoute><ThankYou /></PublicRoute>} />
+                  <Route path="/thank-you" element={<ThankYou />} />
                   <Route path="/financial-freedom-calculator" element={<PublicRoute><FinancialFreedomCalculator /></PublicRoute>} />
                   <Route path="/real-worth-calculator" element={<PublicRoute signedInTo="/dashboard/real-worth"><RealWorthCalculatorPage /></PublicRoute>} />
                   <Route path="/auth" element={<PublicRoute><AuthPage /></PublicRoute>} />
-                  <Route path="/privacy-policy" element={<PublicRoute><PrivacyPolicy /></PublicRoute>} />
+                  <Route path="/privacy-policy" element={<PrivacyPolicy />} />
                   {/* Removed pages (paid membership, Achievers Club) */}
                   <Route path="/achievers-club" element={<Navigate to="/" replace />} />
                   <Route path="/pricing" element={<Navigate to="/" replace />} />
