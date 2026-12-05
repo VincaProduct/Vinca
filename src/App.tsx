@@ -49,6 +49,7 @@ const FFRChecklist = lazy(() => import("./pages/ffr/FFRChecklist"));
 const FFROpportunities = lazy(() => import("./pages/ffr/FFROpportunities"));
 const UnifiedFFRPage = lazy(() => import("./pages/ffr/UnifiedFFRPage"));
 const PrivacyPolicy = lazy(() => import("./pages/PrivacyPolicy"));
+const TermsOfUse = lazy(() => import("./pages/TermsOfUse"));
 const ExpertPanelPage = lazy(() => import("./pages/ExpertPanelPage"));
 const ExpertPanelApplyPage = lazy(() => import("./pages/dashboard/ExpertPanelApplyPage"));
 const MyArticlesPage = lazy(() => import("./pages/dashboard/MyArticlesPage"));
@@ -96,6 +97,7 @@ const App = () => (
                   <Route path="/real-worth-calculator" element={<PublicRoute signedInTo="/dashboard/real-worth"><RealWorthCalculatorPage /></PublicRoute>} />
                   <Route path="/auth" element={<PublicRoute><AuthPage /></PublicRoute>} />
                   <Route path="/privacy-policy" element={<PrivacyPolicy />} />
+                  <Route path="/terms" element={<TermsOfUse />} />
                   {/* Removed pages (paid membership, Achievers Club) */}
                   <Route path="/achievers-club" element={<Navigate to="/" replace />} />
                   <Route path="/pricing" element={<Navigate to="/" replace />} />

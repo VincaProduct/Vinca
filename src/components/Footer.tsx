@@ -206,6 +206,12 @@ const Footer = () => {
               >
                 Privacy Policy
               </a>
+              <a
+                href="/terms"
+                className="text-muted-foreground hover:text-primary transition-colors"
+              >
+                Terms of Use
+              </a>
             </div>
             <p className="text-xs text-muted-foreground text-center max-w-2xl">
               Mutual fund investments are subject to market risks. Read all

@@ -3,152 +3,177 @@
  * function, which puts it in the page's HTML so readers that don't run
  * JavaScript (Meta's ad review, AI assistants, search engines) can read it.
  * Must not import anything that uses the "@/" alias.
+ *
+ * Rewritten in plain English for review by Vinca's lawyer / compliance
+ * contact before publishing; keep in step with termsOfUse.ts.
  */
+export const PRIVACY_LAST_UPDATED = '5 December 2026';
+
+const H2 = 'class="text-2xl font-semibold text-foreground"';
+const UL = 'class="list-disc pl-6 space-y-2"';
+
 export const PRIVACY_POLICY_HTML = `
 <p class="text-lg">
-  For the purposes of this policy, "personal information" means any information that can be used to identify you personally.
+  This policy explains what personal data Vinca Investment Private Limited ("Vinca Wealth", "we", "us") collects
+  through vincawealth.com and its dashboard, why, who we share it with, and the choices and rights you have.
+  It should be read with our <a href="/terms">Terms of Use</a>.
 </p>
 
 <section class="space-y-4">
-  <h2 class="text-2xl font-semibold text-foreground">1. Using Vinca Wealth as a Visitor</h2>
-  <p>If you are a first-time visitor to Vinca Wealth:</p>
-  <ul class="list-disc pl-6 space-y-2">
-    <li>We don't know who you are.</li>
-    <li>
-      We collect technical data about your interaction with the Services. This is data we get from your use of our services. 
-      We collect certain data about your interaction with our website, such as pages visited and average time spent on the website, 
-      your internet protocol address, the unique identifier of your device and device information such as operating system, 
-      operating system version, browser plugins, crashes, system activity, hardware settings, date and time of your request and 
-      referral URL, and cookies that may uniquely identify your browser and mobile application.
-    </li>
-    <li>We use this data to analyse how you use our website and improve the services provided through the website.</li>
+  <h2 ${H2}>1. Who is responsible for your data</h2>
+  <p>
+    Vinca Investment Private Limited, CIN U65999KA2022PTC169569, AMFI-registered Mutual Fund Distributor (ARN-293401),
+    registered office at 183/8, Adjacent to Daddy's Elixir Apartment, Singenagrahara, Huskur Post, Sarjapura Hobli,
+    Phase II, Electronic City, Bengaluru, Karnataka 560100. Contact: support@vincawealth.com, +91 73868 09164.
+  </p>
+</section>
+
+<section class="space-y-4">
+  <h2 ${H2}>2. What we collect</h2>
+  <p><strong>When you visit the site</strong> (without signing in):</p>
+  <ul ${UL}>
+    <li>Technical data: pages you visit, time spent, device and browser type, IP address, approximate location,
+      the page that referred you, and cookies or similar identifiers.</li>
+    <li>If you arrive from an ad: the ad's tracking details, such as campaign tags (UTM) and the click ID added by
+      Google or Meta.</li>
+    <li>Numbers you type into a calculator before signing in are kept in your own browser. If you switch from the
+      Instagram or Facebook app to your phone's browser to sign in, we hold them briefly to carry them across, and
+      delete them within an hour.</li>
+  </ul>
+  <p><strong>When you sign in with Google</strong>:</p>
+  <ul ${UL}>
+    <li>Your name, email address and profile photo from your Google account. We never see your Google password.</li>
+  </ul>
+  <p><strong>When you use the dashboard and our services</strong>:</p>
+  <ul ${UL}>
+    <li>Information you enter, such as your age, income, expenses, investments, goals, insurance and other answers in
+      our calculators and checklists.</li>
+    <li>Your phone number and answers when you book a Compass call.</li>
+    <li>Questions and posts you share on Raise, and applications, profile details and articles if you join the
+      Expert Panel.</li>
+    <li>Your email address if you subscribe to our newsletter.</li>
+  </ul>
+  <p><strong>If you become a client</strong>:</p>
+  <ul ${UL}>
+    <li>Your KYC details (such as PAN, address, bank and nominee details) and your risk profile answers, used to open
+      your account and process transactions. We keep these records for as long as SEBI and AMFI rules require.</li>
+  </ul>
+  <p>We don't ask for passwords, bank account numbers or card details on the site. Calls with our team are not recorded.</p>
+</section>
+
+<section class="space-y-4">
+  <h2 ${H2}>3. Why we use it</h2>
+  <ul ${UL}>
+    <li>To run your account and show your plan, scores and dashboard.</li>
+    <li>To respond to you, arrange Compass calls and provide the services you ask for.</li>
+    <li>To keep a record of you in our customer system so our team can help you.</li>
+    <li>To understand how the site is used, measure our ads, fix problems and improve the Services.</li>
+    <li>To send you emails about our tools and services; you can unsubscribe at any time (see section 5).</li>
+    <li>To meet legal and regulatory duties, including those of SEBI, AMFI and APMI, and to prevent misuse.</li>
+  </ul>
+  <p>We don't sell your personal data.</p>
+</section>
+
+<section class="space-y-4">
+  <h2 ${H2}>4. Cookies, analytics and advertising</h2>
+  <p>We use cookies and similar tools from these providers:</p>
+  <ul ${UL}>
+    <li><strong>Google Tag Manager and Google Analytics</strong>, to understand site usage.</li>
+    <li><strong>Google Ads</strong> and the <strong>Meta Pixel</strong>, to measure whether our ads lead to sign-ups and
+      bookings and to show our ads to relevant people. We send them events such as "signed up" or "booked a call",
+      never your financial details. These tools may use a scrambled (hashed) form of your email or phone number to
+      match a visit to their own users.</li>
+    <li><strong>Zoho</strong>, for our customer records and site visit tracking.</li>
+  </ul>
+  <p>You can block or delete cookies in your browser settings. Some parts of the site may not work fully without them.</p>
+</section>
+
+<section class="space-y-4">
+  <h2 ${H2}>5. Your consent and choices</h2>
+  <ul ${UL}>
+    <li>By signing in and using the Services, you agree that we can use your data for the purposes in section 3 that
+      are needed to provide the Services.</li>
+    <li>Every marketing email and newsletter lets you unsubscribe, and you can also write to us to stop them.</li>
+    <li>You can withdraw your consent at any time by writing to support@vincawealth.com. Withdrawing it doesn't affect
+      what was done before, and we may then be unable to provide some Services.</li>
   </ul>
 </section>
 
 <section class="space-y-4">
-  <h2 class="text-2xl font-semibold text-foreground">2. Using Vinca Wealth as a Registered User</h2>
-  <p>If you have provided us with your email address and/or phone number:</p>
-  <ul class="list-disc pl-6 space-y-2">
-    <li>You are a registered user of Vinca Wealth.</li>
-    <li>You may be asked to give us additional information in order to use certain features of the Services.</li>
-    <li>We collect technical data about your interaction with the Services.</li>
+  <h2 ${H2}>6. Who we share it with</h2>
+  <ul ${UL}>
+    <li><strong>Service providers</strong> that run parts of the Services for us, under contract: Supabase (database
+      and file storage), Netlify (website hosting), Google (sign-in, analytics, advertising), Meta (advertising),
+      Zoho (customer records and bookings) and email service providers.</li>
+    <li><strong>Fund houses, PMS providers, insurers and KYC agencies</strong>, when you choose to invest or buy a
+      product through us, including IFANOW (our transaction platform) and the fund houses' registrars (CAMS,
+      KFintech).</li>
+    <li><strong>Insurance Samadhan</strong>, only if you ask for help with an insurance claim and agree to share your
+      details.</li>
+    <li><strong>Regulators, courts and authorities</strong>, when the law requires it.</li>
   </ul>
-  <p>We use all the collected data to:</p>
-  <ul class="list-disc pl-6 space-y-2">
-    <li>Respond to your queries about the Services;</li>
-    <li>Deliver to you any notices, alerts, or communications relevant to your use of the Services;</li>
-    <li>
-      Offer you other products or services that we believe may be of interest to you. You have the option to opt-out of receiving such communication;
-    </li>
-    <li>
-      Aggregate the anonymised information from registered users to perform market research, project planning, product development, 
-      troubleshoot problems, analyse user behaviour, marketing purposes, and promotions;
-    </li>
-    <li>Enforce this Agreement and any terms thereof.</li>
+  <p>
+    Some of these providers may store or process data outside India. We use reputable providers and require them to
+    protect your data.
+  </p>
+</section>
+
+<section class="space-y-4">
+  <h2 ${H2}>7. How long we keep it</h2>
+  <p>
+    We keep your data while your account is active and for as long as needed for the purposes above, including any
+    period required by law or by regulators. When it is no longer needed, we delete it or make it anonymous.
+  </p>
+</section>
+
+<section class="space-y-4">
+  <h2 ${H2}>8. Your rights</h2>
+  <p>Under Indian law, including the Digital Personal Data Protection Act, 2023, you can ask us to:</p>
+  <ul ${UL}>
+    <li>tell you what personal data we hold about you and how we use it;</li>
+    <li>correct, complete or update it;</li>
+    <li>delete it, unless we must keep it by law;</li>
+    <li>withdraw your consent;</li>
+    <li>name another person to use these rights on your behalf if you die or become unable to.</li>
   </ul>
+  <p>Write to support@vincawealth.com. We may need to confirm it's you before acting on a request.</p>
 </section>
 
 <section class="space-y-4">
-  <h2 class="text-2xl font-semibold text-foreground">3. How We Use Your Data</h2>
+  <h2 ${H2}>9. Security</h2>
   <p>
-    Your email address and phone number is used to send you updates regarding the Services. You can select what communication 
-    you'd like to receive from us by modifying your account settings after you login to your account. We may also use your 
-    information to verify your identity in the event you contact us for assistance with the site or Services. We use cloud-based 
-    software tools to perform certain business-related functions. Examples of such functions include, maintaining databases and 
-    servers, processing text messages, phone calls, chats and emails, and marketing and sales analytics. Please note that any 
-    Service Partners or Vendors utilised by Vinca Wealth are bound by the same standards of data security practices and procedures 
-    as we are under law and contract.
+    Data travels between your device and our servers over an encrypted (HTTPS) connection, and access to it is limited
+    to people and providers who need it. No system is completely secure, so if you think your account has been misused,
+    secure your Google account and contact us straight away. If a data breach affects your data, we will tell you
+    and the Data Protection Board of India.
   </p>
 </section>
 
 <section class="space-y-4">
-  <h2 class="text-2xl font-semibold text-foreground">4. Permitted Disclosures</h2>
+  <h2 ${H2}>10. Children</h2>
+  <p>The Services are for people aged 18 and over. We don't knowingly collect data from children.</p>
+</section>
+
+<section class="space-y-4">
+  <h2 ${H2}>11. Grievance Officer</h2>
+  <p>For any question or complaint about your personal data, contact our Grievance Officer:</p>
+  <ul ${UL}>
+    <li>Email: <a href="mailto:support@vincawealth.com">support@vincawealth.com</a></li>
+    <li>Phone: +91 73868 09164</li>
+    <li>Address: the registered office in section 1</li>
+  </ul>
   <p>
-    Vinca Wealth has taken best and reasonable steps to ensure prevention of any unauthorised disclosure of your sensitive personal 
-    information and disclosures shall be made only in the following situations: Disclosure for regulatory compliances: Vinca Wealth 
-    will share your information with judicial, administrative and regulatory entities to comply with any legal and regulatory requirements.
+    We acknowledge complaints within 24 hours and aim to resolve them within 15 days. If you are not satisfied, you may
+    approach the Data Protection Board of India.
   </p>
 </section>
 
 <section class="space-y-4">
-  <h2 class="text-2xl font-semibold text-foreground">5. Third Party Providers</h2>
+  <h2 ${H2}>12. Changes to this policy</h2>
   <p>
-    We may provide links to third party sites. As we do not control these web sites, Vinca Wealth is not responsible for the privacy 
-    practices of those web sites or the reliability of the information presented by such site. We therefore encourage you to review 
-    the policies posted on these and all third party sites.
+    We may update this policy. The date below shows the latest version, and important changes will be shown on the site.
   </p>
 </section>
 
-<section class="space-y-4">
-  <h2 class="text-2xl font-semibold text-foreground">6. Disclosure for Provision of Services</h2>
-  <p>
-    Vinca Wealth will share your information with Vendors of Vinca Wealth as necessary for the provision of Services. Authorized 
-    Vendors are bound by the same standards of data security practices and procedures as we are under law and contract. They are 
-    subject to the same penalties as we are for the unauthorised disclosure of your personal information.
-  </p>
-</section>
-
-<section class="space-y-4">
-  <h2 class="text-2xl font-semibold text-foreground">7. Access Your Information</h2>
-  <p>
-    Your personal information is yours. Under Indian law, you have the right to ask us for a readable copy of all your personal 
-    information stored with us. If you have any questions about the accuracy or safety of your information, please do contact us 
-    at the email address given below:
-  </p>
-  <p class="font-semibold">Email: support@vincawealth.com</p>
-</section>
-
-<section class="space-y-4">
-  <h2 class="text-2xl font-semibold text-foreground">8. Security Practices and Procedures</h2>
-  <p>
-    Vinca Wealth follows industry best practices, using open and known principles when transferring and storing your data. We believe 
-    the biggest threat to the security and privacy of your data is if someone – probably someone you know – gains access to any of 
-    your devices. Remember to keep your password safe and secret to prevent unauthorised access to your account. If you think that 
-    the security of your account has been compromised, change your password and contact us immediately for further assistance.
-  </p>
-</section>
-
-<section class="space-y-4">
-  <h2 class="text-2xl font-semibold text-foreground">9. How Your Information is Transmitted</h2>
-  <p>
-    Your data is transmitted between your device and our servers using HTTPS protocol for encryption. HTTPS is the technology used 
-    to create secure connections for your web browser, and is indicated by a padlock icon in your browser.
-  </p>
-</section>
-
-<section class="space-y-4">
-  <h2 class="text-2xl font-semibold text-foreground">10. Our Legal Obligation to You</h2>
-  <p>
-    We are bound by the (Indian) Information Technology Act, 2000, and comply with all its provisions (available 
-    <a 
-      href="https://www.meity.gov.in/writereaddata/files/itbill2000.pdf" 
-      target="_blank" 
-      rel="noopener noreferrer"
-      class="text-primary hover:underline"
-    >
-      here
-    </a>
-    ). Under Section 43A of the (Indian) Information Technology Act, 2000, Vinca Wealth and all its Service Providers are obliged 
-    to maintain reasonable security procedures to safeguard your data. Under Regulation 5 of the Information Technology (Reasonable 
-    Security and Procedures and Sensitive Personal Data or Information) Rules, 2011, we are obliged to provide every registered user 
-    of Vinca Wealth with a readable copy of the personal information you have provided us.
-  </p>
-</section>
-
-<section class="space-y-4">
-  <h2 class="text-2xl font-semibold text-foreground">11. Changes to this Privacy Policy</h2>
-  <p>
-    This Privacy Policy is published on the application/website in compliance with Regulation 4 of the (Indian) Information Technology 
-    (Reasonable Security Practices and Procedures and Sensitive Personal Information) Rules, 2011. We update this Privacy Policy 
-    periodically and we may modify the terms of this policy without prior intimation. It is your responsibility to periodically review 
-    the terms of this policy and if you do not agree with the terms of this Privacy Policy or any changes made to this policy, please 
-    stop using all Services immediately and write to us at the address mentioned above.
-  </p>
-</section>
-
-<div class="pt-8 border-t border-border mt-12">
-  <p class="text-sm">
-    <strong>Last Updated:</strong> January 2025
-  </p>
-</div>
+<p class="text-sm">Last updated: ${PRIVACY_LAST_UPDATED}</p>
 `;

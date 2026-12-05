@@ -15,6 +15,7 @@ import {
   REAL_WORTH_FAQS,
 } from "../../../src/content/realWorth.ts";
 import { PRIVACY_POLICY_HTML } from "../../../src/content/privacyPolicy.ts";
+import { TERMS_OF_USE_HTML } from "../../../src/content/termsOfUse.ts";
 import { HERO, PREVIEW } from "../../../src/content/homeHero.ts";
 import { HOME_GUIDES } from "../../../src/content/homeGuides.ts";
 import { SHOTS } from "../../../src/components/home/heroShots.ts";
@@ -322,6 +323,15 @@ const renderPrivacy = () => `
       <p>Vinca Investment Private Limited · AMFI-registered Mutual Fund Distributor · ARN-293401 · <a href="mailto:${escapeHtml(COMPANY.email)}">${escapeHtml(COMPANY.email)}</a></p>
     </main>`;
 
+const TERMS_PATH = "/terms";
+
+/** The full Terms of Use, readable without JavaScript */
+const renderTerms = () => `
+    <main style="padding-top: 96px; max-width: 896px; margin: 0 auto; padding-left: 16px; padding-right: 16px">
+      <h1 style="font-size: 32px; font-weight: 700">Terms of Use</h1>
+      ${TERMS_OF_USE_HTML}
+    </main>`;
+
 const faqPage = (url: string, faqs: { question: string; answer: string }[]) => ({
   "@type": "FAQPage",
   "@id": `${url}#faq`,
@@ -466,6 +476,7 @@ const handler = async (request: Request, context: Context): Promise<Response | u
     if (path === CALCULATOR_PATH) html = html.replace('<div id="root"></div>', `<div id="root">${renderCalculator()}</div>`);
     if (path === REAL_WORTH_PATH) html = html.replace('<div id="root"></div>', `<div id="root">${renderRealWorth()}</div>`);
     if (path === PRIVACY_PATH) html = html.replace('<div id="root"></div>', `<div id="root">${renderPrivacy()}</div>`);
+    if (path === TERMS_PATH) html = html.replace('<div id="root"></div>', `<div id="root">${renderTerms()}</div>`);
     if (path === "/events") html = html.replace('<div id="root"></div>', `<div id="root">${renderEvents(events)}</div>`);
     if (event) html = html.replace('<div id="root"></div>', `<div id="root">${renderEvent(event)}</div>`);
 
@@ -487,7 +498,7 @@ const handler = async (request: Request, context: Context): Promise<Response | u
 export default async (request: Request, context: Context) => withSecurityHeaders(await handler(request, context));
 
 export const config = {
-  path: ["/", "/financial-freedom-calculator", "/real-worth-calculator", "/events", "/events/*", "/privacy-policy"],
+  path: ["/", "/financial-freedom-calculator", "/real-worth-calculator", "/events", "/events/*", "/privacy-policy", "/terms"],
   // Responses opt in to CDN caching with Netlify-CDN-Cache-Control
   cache: "manual",
 };

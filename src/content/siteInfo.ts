@@ -80,6 +80,11 @@ export const PAGE_SEO: Record<string, { title: string; description: string }> = 
     title: 'Privacy Policy | Vinca Wealth',
     description: 'How Vinca Wealth collects, uses and protects your personal information.',
   },
+  '/terms': {
+    title: 'Terms of Use | Vinca Wealth',
+    description:
+      'The rules for using vincawealth.com: who we are, what our tools and content are (and are not), accounts, posting, and how to raise a complaint.',
+  },
 };
 
 export interface HomeFaq {
