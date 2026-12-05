@@ -94,3 +94,23 @@ export const articleSlug = (title: string) => {
 
 /** Public portfolio page of an Expert Panel member */
 export const expertProfileUrl = (handle: string) => `https://vincawealth.com/experts/${handle}`;
+
+/**
+ * Titles only SEBI-registered Investment Advisers / Research Analysts may use
+ * (SEBI finfluencer rules, AMFI guidance). Panel members can't put them in
+ * their application or public profile; a registered member writes to us and
+ * the team adds it after checking the registration.
+ */
+const RESTRICTED_TITLE =
+  /\b(advis[eo]rs?|advisory|financial planners?|financial planning|wealth managers?|wealth management|investment consultants?|financial consultants?|portfolio managers?)\b/i;
+
+export const restrictedTitleIn = (...texts: (string | null | undefined)[]) => {
+  for (const t of texts) {
+    const m = (t || '').match(RESTRICTED_TITLE);
+    if (m) return m[0];
+  }
+  return null;
+};
+
+export const RESTRICTED_TITLE_NOTE =
+  "Please don't call yourself an advisor, adviser, financial planner, wealth manager or investment consultant unless you are registered with SEBI as an Investment Adviser or Research Analyst. If you are, write to support@vincawealth.com with your registration number and we'll add it after checking.";

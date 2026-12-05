@@ -8,6 +8,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
 import { useToast } from '@/hooks/use-toast';
 import { useAuth } from '@/contexts/AuthContext';
+import { restrictedTitleIn, RESTRICTED_TITLE_NOTE } from '@/lib/expertPanel';
 import { supabase } from '@/integrations/supabase/client';
 import { usePanelMembership } from '@/hooks/usePanelMembership';
 import { describeDbError } from '@/lib/dbErrors';
@@ -57,6 +58,11 @@ const ExpertPanelApplyPage = () => {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    const restricted = restrictedTitleIn(form.occupation);
+    if (restricted) {
+      toast({ title: `Please remove "${restricted}"`, description: RESTRICTED_TITLE_NOTE, variant: 'destructive' });
+      return;
+    }
     if (!user) return;
     setSubmitting(true);
     const { error } = await supabase.from('expert_panel_applications').insert({
@@ -183,6 +189,7 @@ const ExpertPanelApplyPage = () => {
                 minLength={2}
                 maxLength={200}
               />
+              <p className="text-xs text-muted-foreground">{RESTRICTED_TITLE_NOTE}</p>
             </div>
             <div className="space-y-2">
               <Label htmlFor="linkedin_url">LinkedIn profile</Label>

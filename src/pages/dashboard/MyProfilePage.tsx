@@ -11,7 +11,7 @@ import { useToast } from '@/hooks/use-toast';
 import { supabase } from '@/integrations/supabase/client';
 import { usePanelMembership } from '@/hooks/usePanelMembership';
 import { describeDbError } from '@/lib/dbErrors';
-import { LEVEL_LABEL, expertProfileUrl } from '@/lib/expertPanel';
+import { LEVEL_LABEL, expertProfileUrl, restrictedTitleIn, RESTRICTED_TITLE_NOTE } from '@/lib/expertPanel';
 import ShareProfileCard from '@/components/experts/ShareProfileCard';
 
 const HANDLE_PATTERN = /^[a-z0-9]+(-[a-z0-9]+)*$/;
@@ -70,6 +70,11 @@ const MyProfilePage = () => {
 
   const save = async (e: React.FormEvent) => {
     e.preventDefault();
+    const restricted = restrictedTitleIn(profile.title, profile.bio, profile.credentials);
+    if (restricted) {
+      toast({ title: `Please remove "${restricted}"`, description: RESTRICTED_TITLE_NOTE, variant: 'destructive' });
+      return;
+    }
     if (!membership?.author_id) return;
     if (!handleValid) {
       toast({ title: 'Check your profile address', description: 'Use 3 to 40 lowercase letters, numbers and single hyphens, like priya-sharma.', variant: 'destructive' });
@@ -155,6 +160,7 @@ const MyProfilePage = () => {
               <div className="space-y-2">
                 <Label htmlFor="title">Headline</Label>
                 <Input id="title" placeholder="For example: Finance writer · MBA (Finance)" value={profile.title} onChange={(e) => set({ title: e.target.value })} maxLength={120} />
+                <p className="text-xs text-muted-foreground">{RESTRICTED_TITLE_NOTE}</p>
               </div>
             </div>
 
