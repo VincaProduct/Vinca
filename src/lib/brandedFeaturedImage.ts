@@ -135,12 +135,21 @@ Article title: "${topic}"
 Important instruction about the background:
 We place every thumbnail on our own fixed brand background (a plain mint-green colour), so it looks consistent with all our previous thumbnails. Do NOT create a background. Give only the visual elements on a completely TRANSPARENT background, so we can paste them onto ours. No background colour, no scenery, no frame or border, no shadow box behind the scene. All subjects, text and effects must sit on transparency only. Output a PNG with a transparent background.
 
-What to show:
-- Visuals that clearly match this article's topic, with a bold headline that sums up the title in 2 to 6 words. Make the headline big, in dark green and white letters with a thick dark outline, easy to read on a small phone screen.
-- Our style: a bold, friendly, professional cartoon with clean thick outlines, like our earlier thumbnails. Include our character, a young Indian person with teal-green hair wearing a white T-shirt with a green check-mark logo, black trousers and white sneakers, reacting to the topic (thinking with a hand on the chin, pointing at the headline, or giving a thumbs up).
-- 2 to 4 simple props that explain the topic, such as coins, rupee notes, a rising or falling chart, documents, a calendar, a shield, a piggy bank or a map of India.
-- Colours that sit well on mint green: greens and teals with small yellow or gold accents.
-- Wide landscape layout (16:9), with everything grouped in the middle and some empty space around the edges.
+Think before you draw:
+First work out the ONE core idea of this article: what a reader should understand at a glance. Then choose the single visual idea that explains that idea best, the way a skilled editorial designer would for a respected financial publication. Prefer a specific, meaningful visual (a clear comparison, a simple diagram, a process, a symbol that only fits this topic) over decoration. Use one main visual, plus at most one small supporting element, and only if it adds meaning.
+
+Avoid clichés unless the topic truly needs them: piggy banks, stacks of coins, money bags, plants or trees growing from coins, generic rising arrows or bar charts, rockets, light bulbs, handshakes. If you do use one, it must carry the article's specific point, not just mean "money".
+
+Headline:
+- A bold headline that sums up the title in 2 to 6 words, set in clean, strong type. Make it big and easy to read on a small phone screen, in dark green and white, with a subtle dark outline if needed for contrast.
+- Spell every word correctly. No other text, apart from very short labels that are part of the visual (for example "SoA" and "Demat").
+
+Style:
+- Clean, flat, high-quality editorial illustration with confident shapes and plenty of breathing room. It should feel designed by a professional, not generated.
+- NO people or characters of any kind: no cartoon person, mascot, hands or faces.
+- No clutter, no glossy 3D, no lens flares, sparkles or glows, no random decorative icons, no stock-photo look, no garbled lettering.
+- Colours that sit well on mint green: deep greens and teals, white, and a small touch of gold or yellow as the accent.
+- Wide landscape layout (16:9). Keep everything grouped in the centre, with empty space around the edges.
 
 Do NOT include: any logo of a fund house, bank, broker or app; names of mutual fund schemes or stocks; return percentages or promised returns; the words "guaranteed" or "risk-free"; real people or celebrities.`;
 };
