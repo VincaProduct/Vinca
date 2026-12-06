@@ -12,6 +12,10 @@ interface ImageUploadProps {
   onImageRemoved?: () => void;
   folder?: string;
   label?: string;
+  /** Change the file before it's uploaded (e.g. place it on the brand background) */
+  prepareFile?: (file: File) => Promise<File>;
+  /** Replaces the "Supports JPG, PNG…" line */
+  hint?: string;
 }
 
 export const ImageUpload = ({ 
@@ -19,7 +23,9 @@ export const ImageUpload = ({
   currentImage, 
   onImageRemoved, 
   folder = 'posts',
-  label = 'Upload Image'
+  label = 'Upload Image',
+  prepareFile,
+  hint,
 }: ImageUploadProps) => {
   const [dragActive, setDragActive] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -28,7 +34,7 @@ export const ImageUpload = ({
   const handleFiles = async (files: FileList | null) => {
     if (!files || files.length === 0) return;
 
-    const file = files[0];
+    const file = prepareFile ? await prepareFile(files[0]) : files[0];
     const url = await uploadImage(file, folder);
     if (url) {
       onImageUploaded(url);
@@ -106,7 +112,7 @@ export const ImageUpload = ({
               {uploading ? 'Uploading...' : 'Drop image here or click to upload'}
             </p>
             <p className="text-sm text-muted-foreground mb-4">
-              Supports JPG, PNG, GIF up to 5MB
+              {hint || 'Supports JPG, PNG, GIF up to 5MB'}
             </p>
             <Button 
               type="button" 

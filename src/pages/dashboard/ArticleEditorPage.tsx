@@ -9,6 +9,7 @@ import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { RichTextEditor } from '@/components/blog/RichTextEditor';
 import { ImageUpload } from '@/components/blog/ImageUpload';
+import { FeaturedImageField } from '@/components/blog/FeaturedImageField';
 import { SeoFieldsForm } from '@/components/blog/SeoFieldsForm';
 import { KeyTakeawaysForm, MAX_TAKEAWAYS } from '@/components/blog/KeyTakeawaysForm';
 import { PostFaqsForm } from '@/components/blog/PostFaqsForm';
@@ -282,7 +283,8 @@ const ArticleEditorPage = () => {
           </CardTitle>
         </CardHeader>
         <CardContent>
-          <ImageUpload
+          <FeaturedImageField
+            title={form.title}
             folder="posts"
             label="Upload featured image"
             currentImage={form.featured_image || undefined}
