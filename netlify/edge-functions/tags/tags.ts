@@ -392,7 +392,7 @@ const renderPost = (post: Row) => {
 
       <div class="container mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 lg:py-16">
         <div class="flex gap-8 max-w-7xl mx-auto ${hasToc ? "" : "justify-center"}">
-          <div class="flex-1 ${hasToc ? "max-w-4xl" : "max-w-4xl mx-auto"}">
+          <div class="min-w-0 flex-1 ${hasToc ? "max-w-4xl" : "max-w-4xl mx-auto"}">
             <div class="flex flex-wrap items-center gap-3 sm:gap-4 mb-4 sm:mb-6 text-sm text-muted-foreground">
               <span class="inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold border-primary/20 text-primary bg-primary/5">${escapeHtml(post.category)}</span>
               ${post.read_time ? `<span>${escapeHtml(post.read_time)}</span>` : ""}
