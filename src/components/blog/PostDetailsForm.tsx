@@ -5,6 +5,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Switch } from '@/components/ui/switch';
 import { ImageUpload } from './ImageUpload';
+import { FeaturedImageField } from '@/components/blog/FeaturedImageField';
 
 interface PostDetailsFormProps {
   formData: {
@@ -152,13 +153,18 @@ export const PostDetailsForm = ({
           </div>
         </div>
 
-        <ImageUpload
-          label="Featured Image"
-          folder="featured"
-          currentImage={formData.featured_image}
-          onImageUploaded={onFeaturedImageUploaded}
-          onImageRemoved={onFeaturedImageRemoved}
-        />
+        <div>
+          <label className="text-sm font-medium mb-2 block">Featured Image</label>
+          <FeaturedImageField
+            title={formData.title}
+            label="Featured Image"
+            folder="featured"
+            currentImage={formData.featured_image}
+            onImageUploaded={onFeaturedImageUploaded}
+            onImageRemoved={onFeaturedImageRemoved}
+            allowCustom
+          />
+        </div>
 
         <div>
           <label className="text-sm font-medium mb-2 block">Excerpt</label>
