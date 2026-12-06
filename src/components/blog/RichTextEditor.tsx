@@ -214,7 +214,7 @@ export const RichTextEditor = ({ content, onContentChange }: RichTextEditorProps
     content: markdownToHtml(content),
     editorProps: {
       attributes: {
-        class: 'blog-content min-h-[500px] px-4 py-3 focus:outline-none',
+        class: 'blog-content min-h-[500px] max-w-full px-3 py-3 sm:px-4 focus:outline-none',
       },
       transformPastedHTML: cleanPastedHtml,
       handlePaste: (_view, event) => {
@@ -295,8 +295,8 @@ export const RichTextEditor = ({ content, onContentChange }: RichTextEditorProps
             </TabsTrigger>
           </TabsList>
 
-          <TabsContent value="visual" className="mt-4" forceMount hidden={activeTab !== 'visual'}>
-            <div className="rounded-md border">
+          <TabsContent value="visual" className="mt-4 min-w-0" forceMount hidden={activeTab !== 'visual'}>
+            <div className="min-w-0 max-w-full rounded-md border">
               {editor && state && (
                 <div className="sticky top-0 z-10 flex flex-wrap items-center gap-1 border-b bg-card p-2 rounded-t-md">
                   <ToolbarButton title="Undo" onClick={() => editor.chain().focus().undo().run()} disabled={!state.canUndo}>

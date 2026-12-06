@@ -212,7 +212,7 @@ export const BlogPostForm = ({ post, onClose }: BlogPostFormProps) => {
   };
 
   return (
-    <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 max-w-4xl">
+    <div className="mx-auto w-full min-w-0 max-w-4xl py-2 sm:py-4">
       <div className="flex items-center gap-3 sm:gap-4 mb-6 sm:mb-8">
         <Button variant="outline" onClick={onClose} size="sm" className="shrink-0">
           <ArrowLeft className="w-4 h-4 mr-1 sm:mr-2" />
@@ -227,7 +227,7 @@ export const BlogPostForm = ({ post, onClose }: BlogPostFormProps) => {
         </Button>
       </div>
 
-      <div className="grid gap-4 sm:gap-6">
+      <div className="grid min-w-0 grid-cols-1 gap-4 sm:gap-6 [&>*]:min-w-0">
         <PostDetailsForm
           formData={{
             title: formData.title,

@@ -438,7 +438,9 @@
   /* Editor-only: highlight the selected image and table cells */
   .blog-content.ProseMirror img.ProseMirror-selectednode { @apply ring-2 ring-primary; }
   .blog-content.ProseMirror .selectedCell { @apply bg-primary/10; }
-  .blog-content.ProseMirror .tableWrapper { @apply overflow-x-auto; }
+  .blog-content.ProseMirror .tableWrapper { @apply max-w-full overflow-x-auto; }
+  /* Long links or words wrap instead of widening the article or the editor */
+  .blog-content { overflow-wrap: anywhere; }
 }
 
 /* Dark mode for sections built with fixed light Tailwind colours (bg-white,

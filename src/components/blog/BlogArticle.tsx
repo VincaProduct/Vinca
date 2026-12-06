@@ -293,7 +293,7 @@ const BlogArticle = ({ slug: propSlug, previewPost }: BlogArticleProps) => {
               : 'justify-center'
             }`}>
             {/* Main Content */}
-            <div className={`flex-1 ${article.table_of_contents && (article.table_of_contents as unknown as TOCItem[]).length > 0
+            <div className={`min-w-0 flex-1 ${article.table_of_contents && (article.table_of_contents as unknown as TOCItem[]).length > 0
                 ? 'max-w-4xl'
                 : 'max-w-4xl mx-auto'
               }`}>
