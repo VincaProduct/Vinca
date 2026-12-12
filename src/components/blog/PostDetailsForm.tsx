@@ -53,11 +53,9 @@ export const PostDetailsForm = ({
       .replace(/(^-|-$)/g, '');
   };
 
+  // The address fills in from the SEO title (in the SEO section), not the title
   const handleTitleChange = (title: string) => {
-    onUpdate({
-      title,
-      slug: formData.slug || generateSlug(title),
-    });
+    onUpdate({ title });
   };
 
   return (
@@ -99,7 +97,7 @@ export const PostDetailsForm = ({
           <Input
             value={formData.slug}
             onChange={(e) => onUpdate({ slug: e.target.value })}
-            placeholder="url-friendly-slug"
+            placeholder="fills in from the SEO title"
           />
         </div>
 

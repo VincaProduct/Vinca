@@ -94,3 +94,19 @@ export const articleSlug = (title: string) => {
 
 /** Public portfolio page of an Expert Panel member */
 export const expertProfileUrl = (handle: string) => `https://vincawealth.com/experts/${handle}`;
+
+/** A web address made from text: "GIFT City Funds: Tax Guide" -> gift-city-funds-tax-guide */
+export const slugFromText = (text: string) =>
+  text
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 80)
+    .replace(/-+$/g, '');
+
+/** Lowercase letters, numbers and single hyphens */
+export const SLUG_PATTERN = /^[a-z0-9]+(-[a-z0-9]+)*$/;
+
+/** Placeholder address for a draft saved without one; replaced when it's published */
+export const draftSlug = () => `draft-${Math.random().toString(36).slice(2, 10)}`;
+export const isDraftSlug = (slug: string | null | undefined) => !slug || slug.startsWith('draft-');

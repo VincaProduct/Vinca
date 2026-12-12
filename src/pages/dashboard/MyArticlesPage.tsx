@@ -15,12 +15,16 @@ const MyArticlesPage = () => {
   const { toast } = useToast();
   const { membership, isMember, loading: memberLoading } = usePanelMembership();
   const [articles, setArticles] = useState<MyArticle[]>([]);
+  // Live articles with edits waiting for the Vinca team
+  const [pendingIds, setPendingIds] = useState<Set<string>>(new Set());
   const [loading, setLoading] = useState(true);
   const load = useCallback(async () => {
     setLoading(true);
     const { data, error } = await supabase.rpc('get_my_article_stats');
     if (error) toast({ title: "Couldn't load your articles", description: describeDbError(error), variant: 'destructive' });
     setArticles((data as MyArticle[] | null) ?? []);
+    const { data: revs } = await (supabase as any).from('blog_post_revisions').select('post_id').eq('status', 'pending');
+    setPendingIds(new Set(((revs as { post_id: string }[] | null) ?? []).map((r) => r.post_id)));
     setLoading(false);
   }, [toast]);
 
@@ -104,6 +108,9 @@ const MyArticlesPage = () => {
                     <div className="min-w-0">
                       <div className="flex items-center gap-2 mb-1">
                         <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${STAGE_CLASS[stage]}`}>{STAGE_LABEL[stage]}</span>
+                        {stage === 'published' && pendingIds.has(a.id) && (
+                          <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${STAGE_CLASS.in_review}`}>Changes in review</span>
+                        )}
                         <span className="text-xs text-muted-foreground">
                           {stage === 'published' ? `Published ${fmt(a.published_at)}` : stage === 'in_review' ? `Sent ${fmt(a.submitted_at)}` : stage === 'changes_requested' ? `Sent back ${fmt(a.changes_requested_at)}` : `Edited ${fmt(a.updated_at)}`}
                         </span>
@@ -125,9 +132,14 @@ const MyArticlesPage = () => {
                           <Link to={`/dashboard/my-articles/${a.id}`}>Edit</Link>
                         </Button>
                       ) : stage === 'published' ? (
-                        <Button asChild size="sm" variant="ghost">
-                          <a href={`/blog/${a.slug}`} target="_blank" rel="noopener noreferrer">View</a>
-                        </Button>
+                        <>
+                          <Button asChild size="sm" variant="ghost">
+                            <a href={`/blog/${a.slug}`} target="_blank" rel="noopener noreferrer">View</a>
+                          </Button>
+                          <Button asChild size="sm" variant="outline">
+                            <Link to={`/dashboard/my-articles/${a.id}`}>Edit</Link>
+                          </Button>
+                        </>
                       ) : null}
                     </div>
                   </li>

@@ -1,5 +1,5 @@
 
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect, useMemo, useRef } from 'react';
 import { Button } from '@/components/ui/button';
 import { ArrowLeft, Eye } from 'lucide-react';
 import { useBlogPosts } from '@/hooks/useBlogPosts';
@@ -20,6 +20,8 @@ import { cleanFaqs, type FaqItem } from '@/lib/faqs';
 import { estimateReadTime } from '@/lib/readTime';
 import { sameToc, tocFromMarkdown } from '@/lib/toc';
 import type { Json, Tables } from '@/integrations/supabase/types';
+import { supabase } from '@/integrations/supabase/client';
+import { slugFromText, isDraftSlug } from '@/lib/expertPanel';
 
 type BlogPost = Tables<'blog_posts'>;
 
@@ -62,6 +64,11 @@ export const BlogPostForm = ({ post, onClose }: BlogPostFormProps) => {
   const [ctaSelection, setCtaSelection] = useState<SelectedCTA[] | null>(null);
   const { user } = useAuth();
   const { toast } = useToast();
+  // Typed by hand (then the SEO title no longer fills it in)
+  const slugEdited = useRef(false);
+  // Changes an Expert Panel writer sent for this live article
+  const [pendingRevision, setPendingRevision] = useState<{ id: string; fields: Record<string, any>; updated_at: string } | null>(null);
+  const [loadedRevisionId, setLoadedRevisionId] = useState<string | null>(null);
 
   useEffect(() => {
     if (post) {
@@ -72,7 +79,7 @@ export const BlogPostForm = ({ post, onClose }: BlogPostFormProps) => {
         quote: post.quote || '',
         content: post.content,
         excerpt: post.excerpt || '',
-        slug: post.slug,
+        slug: isDraftSlug(post.slug) ? '' : post.slug,
         category: post.category,
         featured_image: post.featured_image || '',
         read_time: post.read_time || '5 min read',
@@ -92,6 +99,15 @@ export const BlogPostForm = ({ post, onClose }: BlogPostFormProps) => {
       // "5 min read" was the old fixed default, so treat it as not chosen by hand
       const savedReadTime = (post.read_time || '').trim();
       setReadTimeAuto(!savedReadTime || savedReadTime === '5 min read' || savedReadTime === estimateReadTime(post.content));
+      slugEdited.current = !isDraftSlug(post.slug);
+      setLoadedRevisionId(null);
+      (supabase as any)
+        .from('blog_post_revisions')
+        .select('id, fields, updated_at')
+        .eq('post_id', post.id)
+        .eq('status', 'pending')
+        .maybeSingle()
+        .then(({ data }: { data: { id: string; fields: Record<string, any>; updated_at: string } | null }) => setPendingRevision(data ?? null));
     }
   }, [post]);
 
@@ -101,7 +117,33 @@ export const BlogPostForm = ({ post, onClose }: BlogPostFormProps) => {
   const readTime = readTimeAuto ? autoReadTime : formData.read_time.trim() || autoReadTime;
 
   const updateFormData = (updates: Partial<typeof formData>) => {
-    setFormData(prev => ({ ...prev, ...updates }));
+    if ('slug' in updates) slugEdited.current = true;
+    // The address follows the SEO title until someone types their own
+    const auto = 'meta_title' in updates && !slugEdited.current ? { slug: slugFromText(updates.meta_title || '') } : {};
+    setFormData(prev => ({ ...prev, ...updates, ...auto }));
+  };
+
+  /** Put the writer's waiting changes into the form, to review and publish */
+  const loadRevision = () => {
+    if (!pendingRevision) return;
+    const f = pendingRevision.fields;
+    const keys = ['title', 'subtitle', 'quote', 'category', 'excerpt', 'featured_image', 'content', 'meta_title', 'meta_description', 'focus_keyword'] as const;
+    const changes: Partial<typeof formData> = {};
+    keys.forEach((k) => { if (f[k] !== undefined) (changes as any)[k] = f[k] ?? ''; });
+    if (Array.isArray(f.key_takeaways)) changes.key_takeaways = f.key_takeaways;
+    if (f.faqs !== undefined) changes.faqs = cleanFaqs(f.faqs);
+    setFormData((prev) => ({ ...prev, ...changes }));
+    setLoadedRevisionId(pendingRevision.id);
+    toast({ title: "Writer's changes loaded", description: 'Review them, then click Publish to apply them to the live article.' });
+  };
+
+  const discardRevision = async () => {
+    if (!pendingRevision) return;
+    const { error } = await (supabase as any).from('blog_post_revisions').update({ status: 'discarded', updated_at: new Date().toISOString() }).eq('id', pendingRevision.id);
+    if (error) { toast({ title: "Couldn't discard the changes", variant: 'destructive' }); return; }
+    setPendingRevision(null);
+    setLoadedRevisionId(null);
+    toast({ title: "Writer's changes discarded" });
   };
 
   const handleFeaturedImageUploaded = (url: string) => {
@@ -113,7 +155,10 @@ export const BlogPostForm = ({ post, onClose }: BlogPostFormProps) => {
   };
 
   const handleSave = async (status: 'draft' | 'published') => {
-    if (!formData.title || !formData.content || !formData.category || !formData.slug || !formData.author_id) {
+    // No address typed: make one from the SEO title (or the title)
+    const finalSlug = formData.slug.trim() || slugFromText(formData.meta_title.trim() || formData.title.trim());
+    if (finalSlug !== formData.slug) setFormData((prev) => ({ ...prev, slug: finalSlug }));
+    if (!formData.title || !formData.content || !formData.category || !finalSlug || !formData.author_id) {
       toast({
         title: 'Error',
         description: 'Please fill in all required fields including selecting an author',
@@ -150,6 +195,7 @@ export const BlogPostForm = ({ post, onClose }: BlogPostFormProps) => {
       const { hidden_default_ctas, ...fields } = formData;
       const postData = {
         ...fields,
+        slug: finalSlug,
         ...((post && 'hidden_default_ctas' in post) || hidden_default_ctas.length > 0 ? { hidden_default_ctas } : {}),
         status,
         published_at: status === 'published' ? new Date().toISOString() : null,
@@ -168,6 +214,11 @@ export const BlogPostForm = ({ post, onClose }: BlogPostFormProps) => {
       };
 
       const saved = post ? await updatePost(post.id, postData) : await createPost(postData);
+
+      // The writer's waiting changes are now in the article
+      if (loadedRevisionId) {
+        await (supabase as any).from('blog_post_revisions').update({ status: 'applied', updated_at: new Date().toISOString() }).eq('id', loadedRevisionId);
+      }
 
       // Attach the CTAs chosen in the CTA section (a new post only has an id now)
       let ctaError = false;
@@ -226,6 +277,23 @@ export const BlogPostForm = ({ post, onClose }: BlogPostFormProps) => {
           Preview
         </Button>
       </div>
+
+      {pendingRevision && (
+        <div className="mb-6 rounded-lg border border-amber-300/70 bg-amber-50/60 p-4 dark:bg-amber-900/10">
+          <p className="font-semibold text-foreground">Writer's changes waiting for review</p>
+          <p className="mt-1 text-sm text-muted-foreground">
+            {loadedRevisionId
+              ? 'Loaded into the editor below. Check them, then click Publish to update the live article.'
+              : `Sent ${new Date(pendingRevision.updated_at).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}. The live article is unchanged until you apply them.`}
+          </p>
+          {!loadedRevisionId && (
+            <div className="mt-3 flex flex-wrap gap-2">
+              <Button size="sm" onClick={loadRevision}>Load changes into the editor</Button>
+              <Button size="sm" variant="outline" onClick={discardRevision}>Discard changes</Button>
+            </div>
+          )}
+        </div>
+      )}
 
       <div className="grid min-w-0 grid-cols-1 gap-4 sm:gap-6 [&>*]:min-w-0">
         <PostDetailsForm
