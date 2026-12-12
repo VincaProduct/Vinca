@@ -22,7 +22,7 @@ import { estimateReadTime } from '@/lib/readTime';
 import { tocFromMarkdown } from '@/lib/toc';
 import { cleanFaqs, type FaqItem } from '@/lib/faqs';
 import type { Json } from '@/integrations/supabase/types';
-import { ARTICLE_CATEGORIES, STAGE_CLASS, STAGE_LABEL, articleSlug, articleStage } from '@/lib/expertPanel';
+import { ARTICLE_CATEGORIES, STAGE_CLASS, STAGE_LABEL, articleStage, slugFromText, SLUG_PATTERN, draftSlug, isDraftSlug } from '@/lib/expertPanel';
 
 const MIN_WORDS = 300;
 const MIN_TAKEAWAYS = 3;
@@ -57,13 +57,23 @@ const ArticleEditorPage = () => {
 
   const [form, setForm] = useState(emptyForm);
   const [slug, setSlug] = useState('');
+  // Typed by the writer (then the SEO title no longer fills it in)
+  const [slugEdited, setSlugEdited] = useState(false);
+  // A published article's edits wait for review instead of changing it
+  const [hasPendingChanges, setHasPendingChanges] = useState(false);
   const [submittedAt, setSubmittedAt] = useState<string | null>(null);
   const [reviewNote, setReviewNote] = useState<string | null>(null);
   const [status, setStatus] = useState<string | null>('draft');
   const [loading, setLoading] = useState(!isNew);
   const [saving, setSaving] = useState<'draft' | 'review' | null>(null);
 
-  const update = (changes: Partial<typeof emptyForm>) => setForm((f) => ({ ...f, ...changes }));
+  const update = (changes: Partial<typeof emptyForm>) => {
+    setForm((f) => ({ ...f, ...changes }));
+    // The address follows the SEO title until the writer types their own
+    if (changes.meta_title !== undefined && !slugEdited && status !== 'published') {
+      setSlug(slugFromText(changes.meta_title));
+    }
+  };
 
   useEffect(() => {
     if (isNew) return;
@@ -94,11 +104,35 @@ const ArticleEditorPage = () => {
           key_takeaways: data.key_takeaways || [],
           faqs: cleanFaqs(data.faqs),
         });
-        setSlug(data.slug);
+        setSlug(isDraftSlug(data.slug) ? '' : data.slug);
+        setSlugEdited(!isDraftSlug(data.slug));
         setStatus(data.status);
         setSubmittedAt(data.submitted_at);
         setReviewNote(data.review_note);
-        setLoading(false);
+        if (data.status !== 'published') {
+          setLoading(false);
+          return;
+        }
+        // Changes already sent for this live article: keep working on those
+        (supabase as any)
+          .from('blog_post_revisions')
+          .select('fields')
+          .eq('post_id', id)
+          .eq('status', 'pending')
+          .maybeSingle()
+          .then(({ data: rev }: { data: { fields: Record<string, unknown> } | null }) => {
+            if (rev?.fields) {
+              const f = rev.fields as Record<string, any>;
+              setForm((prev) => ({
+                ...prev,
+                ...Object.fromEntries(Object.entries(f).filter(([k]) => k in prev && f[k] !== null)),
+                faqs: cleanFaqs(f.faqs ?? prev.faqs),
+                key_takeaways: f.key_takeaways ?? prev.key_takeaways,
+              }));
+              setHasPendingChanges(true);
+            }
+            setLoading(false);
+          });
       });
   }, [id, isNew, navigate, toast]);
 
@@ -127,6 +161,13 @@ const ArticleEditorPage = () => {
       }
     }
 
+    const published = status === 'published';
+    const cleanSlug = slug.trim();
+    if (!published && cleanSlug && !SLUG_PATTERN.test(cleanSlug)) {
+      toast({ title: 'Check the web address', description: 'Use lowercase letters, numbers and single hyphens, like gift-city-funds-tax-guide.', variant: 'destructive' });
+      return;
+    }
+
     setSaving(mode);
     const fields = {
       title: form.title.trim(),
@@ -148,14 +189,29 @@ const ArticleEditorPage = () => {
       ...(mode === 'review' ? { review_note: null } : {}),
     };
 
-    const newSlug = slug || articleSlug(form.title);
+    if (published) {
+      // The live article stays as it is until the Vinca team applies these
+      const { submitted_at: _s, review_note: _r, ...changes } = fields as typeof fields & { review_note?: null };
+      const { error } = await (supabase as any).rpc('submit_blog_post_revision', { _post_id: id, _fields: changes });
+      setSaving(null);
+      if (error) {
+        toast({ title: "Your changes weren't sent", description: describeDbError(error), variant: 'destructive' });
+        return;
+      }
+      toast({ title: 'Changes sent for review', description: 'Your live article stays as it is until our team applies them.' });
+      navigate('/dashboard/my-articles');
+      return;
+    }
+
+    // No address yet: a placeholder, replaced with a clean one when it's published
+    const newSlug = cleanSlug || (isNew ? draftSlug() : undefined);
     const { data, error } = isNew
       ? await supabase
           .from('blog_posts')
-          .insert({ ...fields, slug: newSlug, status: 'draft', author_id: membership.author_id, submitted_by: user.id })
+          .insert({ ...fields, slug: newSlug as string, status: 'draft', author_id: membership.author_id, submitted_by: user.id })
           .select('id')
           .single()
-      : await supabase.from('blog_posts').update(fields).eq('id', id).select('id').single();
+      : await supabase.from('blog_posts').update({ ...fields, ...(cleanSlug ? { slug: cleanSlug } : {}) }).eq('id', id).select('id').single();
     setSaving(null);
 
     if (error) {
@@ -169,7 +225,6 @@ const ArticleEditorPage = () => {
     );
     if (mode === 'review') navigate('/dashboard/my-articles');
     else if (isNew && data) {
-      setSlug(newSlug);
       navigate(`/dashboard/my-articles/${data.id}`, { replace: true });
     }
   };
@@ -184,7 +239,8 @@ const ArticleEditorPage = () => {
   if (!isMember) return <Navigate to="/dashboard/expert-panel" replace />;
 
   const stage = articleStage({ status, submitted_at: submittedAt, review_note: reviewNote });
-  if (stage === 'published' || stage === 'archived') return <Navigate to="/dashboard/my-articles" replace />;
+  if (stage === 'archived') return <Navigate to="/dashboard/my-articles" replace />;
+  const isLive = stage === 'published';
 
   return (
     <div className="max-w-4xl mx-auto space-y-6 px-4 sm:px-6 py-6 pb-8">
@@ -195,8 +251,24 @@ const ArticleEditorPage = () => {
             My Articles
           </Link>
         </Button>
-        {!isNew && <span className={`rounded-full px-3 py-1 text-xs font-medium ${STAGE_CLASS[stage]}`}>{STAGE_LABEL[stage]}</span>}
+        {!isNew && (
+          <span className={`rounded-full px-3 py-1 text-xs font-medium ${STAGE_CLASS[hasPendingChanges ? 'in_review' : stage]}`}>
+            {hasPendingChanges ? 'Changes in review' : STAGE_LABEL[stage]}
+          </span>
+        )}
       </div>
+
+      {isLive && (
+        <Card className="border-primary/30 bg-primary/5">
+          <CardContent className="pt-6 text-sm">
+            <p className="font-semibold text-foreground mb-1">This article is live</p>
+            <p className="text-muted-foreground">
+              Edit it below and send your changes for review. The live article stays exactly as it is until the Vinca team
+              checks and applies your changes.
+            </p>
+          </CardContent>
+        </Card>
+      )}
 
       {stage === 'changes_requested' && reviewNote && (
         <Card className="border-red-300/70 bg-red-50/60 dark:bg-red-900/10">
@@ -308,21 +380,51 @@ const ArticleEditorPage = () => {
         focusKeyword={form.focus_keyword}
         title={form.title}
         excerpt={form.excerpt}
-        slug={slug || articleSlug(form.title || 'your-article').replace(/-[a-z0-9]{4}$/, '')}
+        slug={slug || slugFromText(form.meta_title || form.title || 'your-article')}
         content={form.content}
         onUpdate={(changes) => update(changes)}
       />
 
+      {/* Web address */}
+      <Card>
+        <CardContent className="pt-6 space-y-2">
+          <Label htmlFor="slug">Web address (URL slug)</Label>
+          <div className="flex min-w-0 items-center rounded-md border bg-background focus-within:ring-2 focus-within:ring-ring">
+            <span className="hidden sm:inline whitespace-nowrap pl-3 text-sm text-muted-foreground">vincawealth.com/blog/</span>
+            <input
+              id="slug"
+              value={slug}
+              disabled={isLive}
+              onChange={(e) => {
+                setSlugEdited(true);
+                setSlug(e.target.value.toLowerCase().replace(/[^a-z0-9-]+/g, '-').replace(/-{2,}/g, '-'));
+              }}
+              onBlur={() => setSlug((v) => v.replace(/^-+|-+$/g, ''))}
+              placeholder="fills in from your SEO title"
+              maxLength={80}
+              className="min-w-0 flex-1 bg-transparent px-3 py-2 text-sm outline-none disabled:opacity-60"
+            />
+          </div>
+          <p className="text-xs text-muted-foreground">
+            {isLive
+              ? 'The address of a live article can only be changed by the Vinca team.'
+              : 'Fills in from your SEO title. You can type your own: lowercase letters, numbers and hyphens. Leave it empty and our team will set it.'}
+          </p>
+        </CardContent>
+      </Card>
+
       <PostFaqsForm items={form.faqs} onChange={(faqs) => update({ faqs })} />
 
       <div className="flex flex-wrap gap-3 pt-2">
-        <Button variant="outline" onClick={() => save('draft')} disabled={saving !== null} className="gap-2">
-          {saving === 'draft' ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
-          Save draft
-        </Button>
+        {!isLive && (
+          <Button variant="outline" onClick={() => save('draft')} disabled={saving !== null} className="gap-2">
+            {saving === 'draft' ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
+            Save draft
+          </Button>
+        )}
         <Button onClick={() => save('review')} disabled={saving !== null} className="gap-2">
           {saving === 'review' ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
-          {stage === 'in_review' ? 'Send updated version for review' : 'Send for review'}
+          {isLive ? 'Send changes for review' : stage === 'in_review' ? 'Send updated version for review' : 'Send for review'}
         </Button>
       </div>
       <p className="text-xs text-muted-foreground">

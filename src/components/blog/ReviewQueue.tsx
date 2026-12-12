@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Edit, Loader2, Undo2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -25,12 +25,27 @@ export const ReviewQueue = ({ posts, onReview, onChanged }: ReviewQueueProps) =>
   const [sendingBackId, setSendingBackId] = useState<string | null>(null);
   const [note, setNote] = useState('');
   const [busy, setBusy] = useState(false);
+  // Live articles whose writers sent changes (applied from the editor's banner)
+  const [revisions, setRevisions] = useState<{ post_id: string; updated_at: string }[]>([]);
+
+  useEffect(() => {
+    (supabase as any)
+      .from('blog_post_revisions')
+      .select('post_id, updated_at')
+      .eq('status', 'pending')
+      .order('updated_at', { ascending: true })
+      .then(({ data }: { data: { post_id: string; updated_at: string }[] | null }) => setRevisions(data ?? []));
+  }, [posts]);
 
   const waiting = posts
     .filter((p) => p.status === 'draft' && p.submitted_at)
     .sort((a, b) => (a.submitted_at! < b.submitted_at! ? -1 : 1));
 
-  if (waiting.length === 0) return null;
+  const changed = revisions
+    .map((r) => ({ post: posts.find((p) => p.id === r.post_id), sent: r.updated_at }))
+    .filter((r): r is { post: BlogPost; sent: string } => !!r.post);
+
+  if (waiting.length === 0 && changed.length === 0) return null;
 
   const sendBack = async (post: BlogPost) => {
     if (!note.trim()) {
@@ -60,10 +75,28 @@ export const ReviewQueue = ({ posts, onReview, onChanged }: ReviewQueueProps) =>
     <section className="space-y-3">
       <div>
         <h2 className="text-xl font-semibold text-foreground">
-          Waiting for review <span className="ml-1 rounded-full bg-amber-100 px-2 py-0.5 text-sm text-amber-800 dark:bg-amber-900/40 dark:text-amber-200">{waiting.length}</span>
+          Waiting for review <span className="ml-1 rounded-full bg-amber-100 px-2 py-0.5 text-sm text-amber-800 dark:bg-amber-900/40 dark:text-amber-200">{waiting.length + changed.length}</span>
         </h2>
         <p className="text-sm text-muted-foreground">Articles sent by Expert Panel members. Oldest first.</p>
       </div>
+
+      {changed.map(({ post, sent }) => (
+        <Card key={`rev-${post.id}`} className="border-amber-300/60">
+          <CardContent className="pt-6">
+            <div className="flex flex-wrap items-start justify-between gap-3">
+              <div className="min-w-0">
+                <p className="text-xs font-medium uppercase tracking-wide text-amber-700 dark:text-amber-300">Changes to a live article</p>
+                <p className="font-semibold text-foreground">{post.title}</p>
+                <p className="text-sm text-muted-foreground">sent {fmt(sent)} · the live article is unchanged until you apply them</p>
+              </div>
+              <Button size="sm" onClick={() => onReview(post)} className="gap-2">
+                <Edit className="h-4 w-4" />
+                Review changes
+              </Button>
+            </div>
+          </CardContent>
+        </Card>
+      ))}
 
       {waiting.map((post) => (
         <Card key={post.id} className="border-amber-300/60">
