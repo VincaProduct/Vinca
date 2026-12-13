@@ -1,6 +1,6 @@
 
 import { useState, useEffect, useRef } from "react";
-import { useParams, Link } from "react-router-dom";
+import { useParams, Link, useSearchParams } from "react-router-dom";
 import { Helmet } from 'react-helmet-async';
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
@@ -16,7 +16,11 @@ import { BlogCTARenderer } from "@/components/cta/BlogCTARenderer";
 
 const BlogsPage = () => {
   const { slug } = useParams();
-  const [selectedCategory, setSelectedCategory] = useState("All");
+  // The category is in the address (/blog?category=...), so article tags can link to it
+  const [searchParams, setSearchParams] = useSearchParams();
+  const selectedCategory = searchParams.get("category") || "All";
+  const setSelectedCategory = (category: string) =>
+    setSearchParams(category === "All" ? {} : { category });
   const [searchQuery, setSearchQuery] = useState("");
 
   // Scroll to top when the slug changes (not on first load of a server-rendered page)
