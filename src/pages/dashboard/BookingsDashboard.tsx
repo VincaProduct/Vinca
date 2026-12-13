@@ -24,6 +24,10 @@ import {
 } from '@/components/ui/dialog';
 import { Label } from '@/components/ui/label';
 
+/** Older bookings were saved as "elevate_consultation" (Compass's old name) */
+const typeLabel = (type: string) =>
+  type === 'compass_call' || type === 'elevate_consultation' ? 'Compass call' : type.replace(/_/g, ' ');
+
 interface Booking {
   id: string;
   user_id: string;
@@ -37,6 +41,7 @@ interface Booking {
   status: string;
   admin_notes: string | null;
   created_at: string;
+  zoho_alert_status?: string | null;
 }
 
 const BookingsDashboard = () => {
@@ -191,11 +196,18 @@ const BookingsDashboard = () => {
                         </div>
                       </div>
                     </TableCell>
-                    <TableCell className="capitalize">{booking.consultation_type}</TableCell>
+                    <TableCell className="capitalize">{typeLabel(booking.consultation_type)}</TableCell>
                     <TableCell>
                       <Badge variant="outline" className={getStatusColor(booking.status)}>
                         {booking.status}
                       </Badge>
+                      {/* Did the wealth manager's Zoho task get created? */}
+                      {booking.zoho_alert_status === 'task_created' && (
+                        <p className="mt-1 text-xs text-emerald-600 dark:text-emerald-400">✓ Sent to Zoho</p>
+                      )}
+                      {booking.zoho_alert_status?.startsWith('failed') && (
+                        <p className="mt-1 text-xs text-destructive" title={booking.zoho_alert_status}>⚠ Not sent to Zoho</p>
+                      )}
                     </TableCell>
                     <TableCell className="text-sm text-muted-foreground">
                       {format(new Date(booking.created_at), 'MMM dd, yyyy')}
@@ -279,7 +291,7 @@ const BookingsDashboard = () => {
                     <FileText className="h-4 w-4" />
                     Consultation Type
                   </Label>
-                  <p className="font-medium capitalize">{selectedBooking.consultation_type}</p>
+                  <p className="font-medium capitalize">{typeLabel(selectedBooking.consultation_type)}</p>
                 </div>
               </div>
 
