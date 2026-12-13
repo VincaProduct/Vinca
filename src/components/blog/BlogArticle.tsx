@@ -299,9 +299,14 @@ const BlogArticle = ({ slug: propSlug, previewPost }: BlogArticleProps) => {
               }`}>
               {/* Article Meta */}
               <div className="flex flex-wrap items-center gap-3 sm:gap-4 mb-4 sm:mb-6 text-sm text-muted-foreground">
-                <Badge variant="outline" className="border-primary/20 text-primary bg-primary/5">
+                <Link
+                  to={`/blog?category=${encodeURIComponent(article.category)}`}
+                  title={`See all ${article.category} articles`}
+                  className="inline-flex items-center gap-1 rounded-full border border-primary/30 bg-primary/5 px-3 py-1 text-xs font-semibold text-primary transition-colors hover:bg-primary hover:text-primary-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                >
                   {article.category}
-                </Badge>
+                  <ChevronRight className="h-3 w-3" aria-hidden="true" />
+                </Link>
                 <div className="flex items-center gap-1">
                   <Clock className="w-4 h-4" />
                   {article.read_time}

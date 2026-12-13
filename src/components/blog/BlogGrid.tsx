@@ -19,7 +19,13 @@ interface BlogGridProps {
 // Must match POSTS_PER_PAGE in the blog edge function (server-rendered pages)
 const POSTS_PER_PAGE = 12;
 
-const pageHref = (page: number) => (page <= 1 ? "/blog" : `/blog?page=${page}`);
+const pageHref = (page: number, category: string) => {
+  const params = new URLSearchParams();
+  if (category !== "All") params.set("category", category);
+  if (page > 1) params.set("page", String(page));
+  const query = params.toString();
+  return query ? `/blog?${query}` : "/blog";
+};
 
 const BlogGrid = ({ selectedCategory, searchQuery }: BlogGridProps) => {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -42,7 +48,11 @@ const BlogGrid = ({ selectedCategory, searchQuery }: BlogGridProps) => {
     const previous = filtersRef.current;
     filtersRef.current = { selectedCategory, searchQuery };
     if (previous.selectedCategory !== selectedCategory || previous.searchQuery !== searchQuery) {
-      if (searchParams.has("page")) setSearchParams({}, { replace: true });
+      if (searchParams.has("page")) {
+        const next = new URLSearchParams(searchParams);
+        next.delete("page");
+        setSearchParams(next, { replace: true });
+      }
     }
   }, [selectedCategory, searchQuery, searchParams, setSearchParams]);
 
@@ -159,7 +169,7 @@ const BlogGrid = ({ selectedCategory, searchQuery }: BlogGridProps) => {
       {totalPages > 1 && (
         <nav aria-label="Blog pages" className="flex flex-wrap items-center justify-center gap-2 pt-4 sm:pt-8">
           {page > 1 && (
-            <Link to={pageHref(page - 1)} rel="prev" className="inline-flex h-9 items-center rounded-md border px-3 text-sm hover:bg-muted">
+            <Link to={pageHref(page - 1, selectedCategory)} rel="prev" className="inline-flex h-9 items-center rounded-md border px-3 text-sm hover:bg-muted">
               Previous
             </Link>
           )}
@@ -169,13 +179,13 @@ const BlogGrid = ({ selectedCategory, searchQuery }: BlogGridProps) => {
                 {p}
               </span>
             ) : (
-              <Link key={p} to={pageHref(p)} className="inline-flex h-9 min-w-9 items-center justify-center rounded-md border px-3 text-sm hover:bg-muted">
+              <Link key={p} to={pageHref(p, selectedCategory)} className="inline-flex h-9 min-w-9 items-center justify-center rounded-md border px-3 text-sm hover:bg-muted">
                 {p}
               </Link>
             ),
           )}
           {page < totalPages && (
-            <Link to={pageHref(page + 1)} rel="next" className="inline-flex h-9 items-center rounded-md border px-3 text-sm hover:bg-muted">
+            <Link to={pageHref(page + 1, selectedCategory)} rel="next" className="inline-flex h-9 items-center rounded-md border px-3 text-sm hover:bg-muted">
               Next
             </Link>
           )}

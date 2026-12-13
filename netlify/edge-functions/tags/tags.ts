@@ -394,7 +394,7 @@ const renderPost = (post: Row) => {
         <div class="flex gap-8 max-w-7xl mx-auto ${hasToc ? "" : "justify-center"}">
           <div class="min-w-0 flex-1 ${hasToc ? "max-w-4xl" : "max-w-4xl mx-auto"}">
             <div class="flex flex-wrap items-center gap-3 sm:gap-4 mb-4 sm:mb-6 text-sm text-muted-foreground">
-              <span class="inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold border-primary/20 text-primary bg-primary/5">${escapeHtml(post.category)}</span>
+              <a href="/blog?category=${encodeURIComponent(post.category || "")}" title="See all ${escapeHtml(post.category)} articles" class="inline-flex items-center gap-1 rounded-full border border-primary/30 bg-primary/5 px-3 py-1 text-xs font-semibold text-primary transition-colors hover:bg-primary hover:text-primary-foreground">${escapeHtml(post.category)}<svg class="h-3 w-3" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg></a>
               ${post.read_time ? `<span>${escapeHtml(post.read_time)}</span>` : ""}
               <time datetime="${escapeHtml(published)}">${formatDate(published)}</time>
             </div>
@@ -791,6 +791,8 @@ const handler = async (request: Request, context: Context): Promise<Response | u
 
   try {
     if (url.pathname === "/blog" || url.pathname === "/blog/") {
+      // A category view (/blog?category=...) is filtered by the app; its canonical stays /blog
+      if (url.searchParams.has("category")) return;
       return await handleListing(url, context);
     }
 
