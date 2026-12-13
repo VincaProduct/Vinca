@@ -37,6 +37,7 @@ interface Booking {
   status: string;
   admin_notes: string | null;
   created_at: string;
+  zoho_alert_status?: string | null;
 }
 
 const BookingsDashboard = () => {
@@ -196,6 +197,13 @@ const BookingsDashboard = () => {
                       <Badge variant="outline" className={getStatusColor(booking.status)}>
                         {booking.status}
                       </Badge>
+                      {/* Did the wealth manager's Zoho task get created? */}
+                      {booking.zoho_alert_status === 'task_created' && (
+                        <p className="mt-1 text-xs text-emerald-600 dark:text-emerald-400">✓ Sent to Zoho</p>
+                      )}
+                      {booking.zoho_alert_status?.startsWith('failed') && (
+                        <p className="mt-1 text-xs text-destructive" title={booking.zoho_alert_status}>⚠ Not sent to Zoho</p>
+                      )}
                     </TableCell>
                     <TableCell className="text-sm text-muted-foreground">
                       {format(new Date(booking.created_at), 'MMM dd, yyyy')}
