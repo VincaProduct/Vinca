@@ -211,7 +211,7 @@ export default function ElevatePage() {
   const handleQ3 = async (focus: string) => {
     const next = { ...answers, focus }; setAnswers(next);
     await saveLead(next, true);
-    goTo(profilePhone ? 'booking' : 'phone');
+    goTo('booking');
   };
 
   const handlePhone = async () => {
@@ -225,14 +225,15 @@ export default function ElevatePage() {
     if (!selectedDate || !selectedSlot || !user) return;
     setBookingLoading(true);
     const name = bookingName || profileName;
-    const ph   = bookingPhone || profilePhone || '';
+    const ph   = (bookingPhone || profilePhone || '').trim();
+    if (ph && ph !== profilePhone) await supabase.from('profiles').update({ phone: ph }).eq('id', user.id);
     const preferredDate = format(selectedDate, 'yyyy-MM-dd');
     const email = profileEmail || user.email || '';
     const bookingId = crypto.randomUUID();
     const { error: dbError } = await (supabase.from('consultation_bookings') as any).insert({
       id: bookingId, user_id: user.id, full_name: name, email, phone: ph,
       preferred_date: preferredDate, preferred_time_slot: selectedSlot,
-      consultation_type: 'elevate_consultation', additional_info: additionalInfo || null, status: 'pending',
+      consultation_type: 'compass_call', additional_info: additionalInfo || null, status: 'pending',
     });
     if (dbError) console.error('Booking DB error:', dbError);
     // Google Ads / GA4: only for a booking that was saved (no name, email or phone)
@@ -590,57 +591,35 @@ export default function ElevatePage() {
           ELIGIBILITY MODAL
       ══════════════════════════════════════════════════════ */}
       {modalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-6 overflow-y-auto"
+        <div className="fixed inset-0 z-50 flex justify-center p-4 sm:p-6 overflow-y-auto"
           style={{ background: 'rgba(0,0,0,0.55)', fontFamily: "'Plus Jakarta Sans', sans-serif" }}>
           <button onClick={() => setModalOpen(false)}
             className="fixed top-5 right-5 w-11 h-11 bg-white border border-gray-200 rounded-full flex items-center justify-center text-gray-500 cursor-pointer z-50 shadow-md hover:bg-gray-50 transition-colors">
             ✕
           </button>
 
-          <div className="bg-white rounded-3xl w-full shadow-2xl max-w-lg p-12 max-md:p-8"
+          <div className="my-auto bg-white rounded-3xl w-full shadow-2xl max-w-lg p-12 max-md:p-6"
             style={{ opacity: sliding ? 0 : 1, transform: sliding ? 'translateX(16px)' : 'translateX(0)', transition: 'opacity 0.22s ease, transform 0.22s ease' }}>
 
             {step === 'q1' && <QuestionScreen stepIndex={0} question="How much are you ready to invest?" options={['₹25,000+/month via SIP','₹10 lakh+ as a lump sum','Both','Less than this for now']} onSelect={handleQ1} />}
             {step === 'q2' && <QuestionScreen stepIndex={1} question="What is your biggest financial concern right now?" options={['I do not have a clear retirement plan','My savings are not growing fast enough','I keep postponing financial planning','I want to retire early but do not know how']} onSelect={handleQ2} />}
             {step === 'q3' && <QuestionScreen stepIndex={2} question="What is your primary focus?" options={['Planning for retirement','Building wealth for my family','Both retirement and wealth building','Not sure yet — I need guidance']} onSelect={handleQ3} />}
 
-            {step === 'phone' && (
-              <div>
-                <div className="w-10 h-10 rounded-full flex items-center justify-center text-lg mb-6"
-                  style={{ background: 'var(--ui-green-bg)', border: `2px solid ${GREEN}`, color: GREEN }}>✓</div>
-                <h2 className="text-2xl font-bold text-gray-900 mb-2">You're eligible for Compass</h2>
-                <p className="text-gray-500 text-sm mb-8">What number should your navigator call you on?</p>
-                <input type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="+91 98765 43210"
-                  className={`${FIELD} px-5 py-4 font-medium mb-4`} style={FIELD_STYLE} />
-                <button onClick={handlePhone} disabled={!phone.trim() || phoneLoading}
-                  className="w-full py-4 rounded-xl font-semibold text-white text-sm transition-opacity hover:opacity-90 disabled:opacity-40"
-                  style={{ background: GREEN }}>
-                  {phoneLoading ? 'Saving...' : 'Continue to Booking →'}
-                </button>
-                <div className="mt-6 pt-5" style={{ borderTop: '1px solid var(--ui-line)' }}>
-                  <p className="text-sm mb-3" style={{ color: 'var(--ui-text-muted)' }}>
-                    Prefer not to share your number right now? You can still choose a date and time for your consultation.
-                  </p>
-                  <button onClick={() => goTo('booking')}
-                    className="w-full py-3.5 rounded-xl font-semibold text-sm transition-colors border-2 border-[#06A969] text-[#06A969] hover:bg-[var(--ui-green-bg)]">
-                    Skip and schedule my consultation →
-                  </button>
-                </div>
-              </div>
-            )}
-
             {step === 'booking' && (() => {
-              const today = new Date(); today.setHours(0,0,0,0);
+              // Earliest day is tomorrow, so the wealth manager has time to prepare
+              const tomorrow = new Date(); tomorrow.setHours(0,0,0,0); tomorrow.setDate(tomorrow.getDate() + 1);
+              const phoneDigits = (bookingPhone || profilePhone || '').replace(/\D/g, '');
+              const phoneOk = phoneDigits.length >= 10;
               const TIME_SLOTS = ['9:00 AM','10:00 AM','11:00 AM','2:00 PM','3:00 PM','4:00 PM','5:00 PM'];
-              const canSubmit = selectedDate && selectedSlot && !bookingLoading;
+              const canSubmit = selectedDate && selectedSlot && phoneOk && !bookingLoading;
               return (
                 <div>
                   <div className="flex items-center gap-3 mb-8">
                     <div className="w-9 h-9 rounded-full flex items-center justify-center flex-shrink-0"
                       style={{ background: 'var(--ui-green-bg)', border: `1.5px solid ${GREEN}`, color: GREEN, fontSize: 16 }}>✓</div>
                     <div>
-                      <h2 className="text-xl font-bold text-gray-900 leading-tight">Book your free consultation</h2>
-                      <p className="text-sm text-gray-400">Your navigator will call at the chosen slot.</p>
+                      <h2 className="text-xl font-bold text-gray-900 leading-tight">Book your Compass call</h2>
+                      <p className="text-sm text-gray-400">Our wealth manager will call you around the time you choose.</p>
                     </div>
                   </div>
                   <div className="mb-6">
@@ -650,7 +629,7 @@ export default function ElevatePage() {
                         className={FIELD} style={FIELD_STYLE} />
                       <input type="text" value={profileEmail} disabled
                         className={`${FIELD} cursor-not-allowed`} style={{ ...FIELD_STYLE, background: 'var(--ui-muted)', color: 'var(--ui-text-muted)' }} />
-                      <input type="tel" value={bookingPhone} onChange={e => setBookingPhone(e.target.value)} placeholder="Phone number (optional)"
+                      <input type="tel" value={bookingPhone} onChange={e => setBookingPhone(e.target.value)} placeholder="Phone number (we'll call you on this)" required
                         className={FIELD} style={FIELD_STYLE} />
                     </div>
                   </div>
@@ -671,7 +650,7 @@ export default function ElevatePage() {
                       <PopoverContent className="w-auto p-0 rounded-2xl border border-gray-100 shadow-xl" align="start">
                         <Calendar mode="single" selected={selectedDate}
                           onSelect={(date) => { setSelectedDate(date); setCalendarOpen(false); }}
-                          disabled={{ before: today }}
+                          disabled={{ before: tomorrow }}
                           classNames={{
                             months: 'w-full', month: 'w-full',
                             caption: 'flex justify-between items-center px-4 py-3 border-b border-gray-100',
@@ -709,7 +688,7 @@ export default function ElevatePage() {
                   <button onClick={handleBookingSubmit} disabled={!canSubmit}
                     className="w-full py-4 rounded-xl font-semibold text-white text-sm transition-all duration-150 disabled:opacity-40"
                     style={{ background: GREEN }}>
-                    {bookingLoading ? 'Booking...' : 'Book My Consultation →'}
+                    {bookingLoading ? 'Booking...' : 'Book My Compass Call →'}
                   </button>
                 </div>
               );
@@ -719,9 +698,9 @@ export default function ElevatePage() {
               <div className="text-center py-4">
                 <div className="w-16 h-16 rounded-full flex items-center justify-center text-3xl mx-auto mb-6"
                   style={{ background: 'var(--ui-green-bg)', border: `2px solid ${GREEN}`, color: GREEN }}>✓</div>
-                <h2 className="text-2xl font-bold text-gray-900 mb-2">Consultation booked.</h2>
+                <h2 className="text-2xl font-bold text-gray-900 mb-2">Compass call booked.</h2>
                 <p className="text-gray-500 text-sm leading-relaxed mb-2">
-                  {selectedSlot} · {selectedDate && format(selectedDate, 'dd MMMM yyyy')}
+                  Our wealth manager will call you around {selectedSlot} on {selectedDate && format(selectedDate, 'EEEE, dd MMMM')}.
                 </p>
                 <p className="text-gray-400 text-sm mb-8">Confirmation goes to <strong>{profileEmail}</strong>.</p>
                 <button onClick={() => setModalOpen(false)}
