@@ -66,9 +66,10 @@ serve(async (req) => {
     if (booking.zoho_task_id) return json({ success: true, skipped: "task already created" });
 
     const [profile] = await db(`profiles?id=eq.${booking.user_id}&select=zoho_contact_id,lead_source,utm_source`);
+    // The Compass answers are a bonus: the alert must not fail without them
     const [lead] = await db(
       `elevate_leads?user_id=eq.${booking.user_id}&select=investable_amount,concern,focus&order=created_at.desc&limit=1`,
-    );
+    ).catch((e) => { console.error("Compass answers not read:", e); return [null]; });
 
     const when = `${niceDate(booking.preferred_date)}, around ${booking.preferred_time_slot}`;
     const description = [
