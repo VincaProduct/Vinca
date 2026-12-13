@@ -238,11 +238,9 @@ export default function ElevatePage() {
     if (dbError) console.error('Booking DB error:', dbError);
     // Google Ads / GA4: only for a booking that was saved (no name, email or phone)
     else trackEvent('compass_booking', { event_id: bookingId });
-    const { data: zohoData, error: zohoError } = await supabase.functions.invoke('zoho-booking', {
-      body: { preferred_date: preferredDate, preferred_time_slot: selectedSlot, full_name: name, email, phone: ph },
-    });
-    if (zohoError) console.error('Zoho error:', zohoError);
-    else console.log('Zoho result:', JSON.stringify(zohoData));
+    // No Zoho Bookings appointment (or calendar invite) at this stage: the wealth
+    // manager is alerted through a Zoho CRM task (database trigger), calls the
+    // client, and books the detailed meeting herself.
     setBookingLoading(false); goTo('booked');
   };
 
