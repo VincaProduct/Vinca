@@ -15,6 +15,7 @@ const KNOWN_ROUTES: RegExp[] = [
   /^\/thank-you$/,
   /^\/financial-freedom-calculator$/,
   /^\/real-worth-calculator$/,
+  /^\/compass$/,
   /^\/auth(\/.*)?$/,
   /^\/privacy-policy$/,
   /^\/terms$/,

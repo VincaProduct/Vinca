@@ -28,6 +28,8 @@ const AuthPage = () => {
   const [blogContext, setBlogContext] = useState<{ title: string } | null>(() => readJson('auth_context_blog'));
   const [isConsultation, setIsConsultation] = useState(() => sessionStorage.getItem('auth_context_consultation') === 'true');
 
+  const [hasBooked] = useState(() => sessionStorage.getItem('auth_context_booked') === 'true');
+
   // Inside Instagram / Facebook: Google asks for the password there, so we
   // offer to continue in Chrome or Safari, where it's one tap
   const [inApp] = useState(() => inAppBrowser());
@@ -81,7 +83,7 @@ const AuthPage = () => {
     let leadSource: string;
     if (sessionStorage.getItem('ffr_pending_state')) {
       leadSource = 'Calculator';
-    } else if (sessionStorage.getItem('auth_context_consultation') === 'true') {
+    } else if (sessionStorage.getItem('auth_context_booked') === 'true' || sessionStorage.getItem('auth_context_consultation') === 'true') {
       leadSource = 'Consultation CTA';
     } else if (sessionStorage.getItem('auth_context_blog')) {
       leadSource = 'Blog Article';
@@ -172,6 +174,15 @@ const AuthPage = () => {
             </h1>
             <p style={{ fontSize: 15, color: 'var(--ui-text-muted)', marginBottom: 32, lineHeight: 1.5 }}>
               Your numbers are saved. Unlock your month-by-month action plan.
+            </p>
+          </>
+        ) : hasBooked ? (
+          <>
+            <h1 style={{ fontSize: 24, fontWeight: 700, color: 'var(--ui-text)', marginBottom: 8 }}>
+              See your Vinca dashboard
+            </h1>
+            <p style={{ fontSize: 15, color: 'var(--ui-text-muted)', marginBottom: 32, lineHeight: 1.5 }}>
+              Your call is booked. Sign in with the same email to see your Freedom Score and more.
             </p>
           </>
         ) : isConsultation ? (

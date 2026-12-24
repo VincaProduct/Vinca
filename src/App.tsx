@@ -15,6 +15,7 @@ const BlogsPage = lazy(() => import("./pages/BlogsPage"));
 const ThankYou = lazy(() => import("./pages/ThankYou"));
 const FinancialFreedomCalculator = lazy(() => import("./pages/FinancialFreedomCalculator"));
 const RealWorthCalculatorPage = lazy(() => import("./pages/RealWorthCalculatorPage"));
+const CompassPage = lazy(() => import("./pages/CompassPage"));
 const DashboardRealWorthPage = lazy(() => import("./pages/dashboard/DashboardRealWorthPage"));
 const RealWorthRatesPage = lazy(() => import("./pages/dashboard/RealWorthRatesPage"));
 const AuthPage = lazy(() => import("./components/auth/AuthPage"));
@@ -95,6 +96,7 @@ const App = () => (
                   <Route path="/thank-you" element={<ThankYou />} />
                   <Route path="/financial-freedom-calculator" element={<PublicRoute><FinancialFreedomCalculator /></PublicRoute>} />
                   <Route path="/real-worth-calculator" element={<PublicRoute signedInTo="/dashboard/real-worth"><RealWorthCalculatorPage /></PublicRoute>} />
+                  <Route path="/compass" element={<CompassPage />} />
                   <Route path="/auth" element={<PublicRoute><AuthPage /></PublicRoute>} />
                   <Route path="/privacy-policy" element={<PrivacyPolicy />} />
                   <Route path="/terms" element={<TermsOfUse />} />

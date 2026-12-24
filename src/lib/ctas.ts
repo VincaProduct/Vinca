@@ -75,12 +75,15 @@ export const resolvePostCtas = (
 /** Where a CTA's button goes: its Action URL (site links made relative), or sign-in if it has none */
 export const ctaHref = (cta: Pick<CtaRow, "action_url">): string => {
   const url = (cta.action_url || "").trim();
-  if (!url) return "/auth";
+  if (!url) return "/compass";
   if (url === SITE_ORIGIN || url.startsWith(`${SITE_ORIGIN}/`) || url.startsWith(`${SITE_ORIGIN}#`) || url.startsWith(`${SITE_ORIGIN}?`)) {
-    return url.slice(SITE_ORIGIN.length) || "/";
+    return bookingPage(url.slice(SITE_ORIGIN.length) || "/");
   }
-  return url;
+  return bookingPage(url);
 };
+
+/** CTAs saved with the old sign-in or dashboard address open the public booking page */
+const bookingPage = (path: string) => (/^\/(auth|dashboard\/compass)\/?$/.test(path) ? "/compass" : path);
 
 export const isInternalHref = (href: string) => href.startsWith("/") && !href.startsWith("//");
 

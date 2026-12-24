@@ -16,6 +16,7 @@ import {
 } from "../../../src/content/realWorth.ts";
 import { PRIVACY_POLICY_HTML } from "../../../src/content/privacyPolicy.ts";
 import { TERMS_OF_USE_HTML } from "../../../src/content/termsOfUse.ts";
+import { COMPASS, COMPASS_PATH } from "../../../src/content/compass.ts";
 import { HERO, PREVIEW } from "../../../src/content/homeHero.ts";
 import { HOME_GUIDES } from "../../../src/content/homeGuides.ts";
 import { SHOTS } from "../../../src/components/home/heroShots.ts";
@@ -196,7 +197,7 @@ const renderHeroSection = () => {
                 <a href="/financial-freedom-calculator" class="${BTN} bg-primary text-primary-foreground hover:bg-primary/90">${escapeHtml(HERO.primary)}${ARROW}</a>
                 <span class="text-center text-xs text-muted-foreground">${escapeHtml(HERO.primaryNote)}</span>
               </div>
-              <a href="/auth" class="${BTN} border bg-background hover:bg-accent hover:text-accent-foreground border-primary/50">${escapeHtml(HERO.secondary)}</a>
+              <a href="/compass" class="${BTN} border bg-background hover:bg-accent hover:text-accent-foreground border-primary/50">${escapeHtml(HERO.secondary)}</a>
             </div>
             <ul class="mt-6 flex flex-wrap gap-x-5 gap-y-1.5 text-xs text-muted-foreground sm:text-sm">${HERO.trust.map((t) => `<li class="inline-flex items-center gap-1.5">${SHIELD}${escapeHtml(t)}</li>`).join("")}</ul>
           </div>
@@ -313,6 +314,23 @@ const renderRealWorth = () => `
       ${REAL_WORTH_FAQS.map((faq) => `<details><summary>${escapeHtml(faq.question)}</summary><p>${escapeHtml(faq.answer)}</p></details>`).join("")}
     </main>`;
 
+/** Readable version of the public Compass page */
+const renderCompass = () => `
+    <main style="padding-top: 96px; max-width: 896px; margin: 0 auto; padding-left: 16px; padding-right: 16px">
+      <p>${escapeHtml(COMPASS.eyebrow)}</p>
+      <h1 style="font-size: 32px; font-weight: 700">${escapeHtml(COMPASS.h1)}</h1>
+      <p>${escapeHtml(COMPASS.text)}</p>
+      <p>${escapeHtml(COMPASS.buttonNote)}</p>
+      <h2>${escapeHtml(COMPASS.stepsHeading)}</h2>
+      <ol>${COMPASS.steps.map((s) => `<li><strong>${escapeHtml(s.title)}</strong>: ${escapeHtml(s.text)}</li>`).join("")}</ol>
+      <h2>${escapeHtml(COMPASS.topicsHeading)}</h2>
+      <ul>${COMPASS.topics.map((t) => `<li>${escapeHtml(t)}</li>`).join("")}</ul>
+      <h2>${escapeHtml(COMPASS.paidHeading)}</h2>
+      <p>${escapeHtml(COMPASS.paidText)}</p>
+      <h2>${escapeHtml(COMPASS.faqsHeading)}</h2>
+      ${COMPASS.faqs.map((f) => `<h3>${escapeHtml(f.question)}</h3><p>${escapeHtml(f.answer)}</p>`).join("")}
+    </main>`;
+
 const PRIVACY_PATH = "/privacy-policy";
 
 /** The full privacy policy, readable without JavaScript (Meta ad review, AI assistants, search) */
@@ -371,6 +389,7 @@ const pageGraph = (path: string, url: string, seo: { title: string; description:
       ],
     });
   }
+  if (path === COMPASS_PATH) graph.push(faqPage(url, COMPASS.faqs));
   if (path === CALCULATOR_PATH) {
     graph.push(faqPage(url, CALCULATOR_FAQS), {
       "@type": "WebApplication",
@@ -475,6 +494,7 @@ const handler = async (request: Request, context: Context): Promise<Response | u
     if (path === "/") html = html.replace('<div id="root"></div>', `<div id="root">${renderHome()}</div>`);
     if (path === CALCULATOR_PATH) html = html.replace('<div id="root"></div>', `<div id="root">${renderCalculator()}</div>`);
     if (path === REAL_WORTH_PATH) html = html.replace('<div id="root"></div>', `<div id="root">${renderRealWorth()}</div>`);
+    if (path === COMPASS_PATH) html = html.replace('<div id="root"></div>', `<div id="root">${renderCompass()}</div>`);
     if (path === PRIVACY_PATH) html = html.replace('<div id="root"></div>', `<div id="root">${renderPrivacy()}</div>`);
     if (path === TERMS_PATH) html = html.replace('<div id="root"></div>', `<div id="root">${renderTerms()}</div>`);
     if (path === "/events") html = html.replace('<div id="root"></div>', `<div id="root">${renderEvents(events)}</div>`);
@@ -498,7 +518,7 @@ const handler = async (request: Request, context: Context): Promise<Response | u
 export default async (request: Request, context: Context) => withSecurityHeaders(await handler(request, context));
 
 export const config = {
-  path: ["/", "/financial-freedom-calculator", "/real-worth-calculator", "/events", "/events/*", "/privacy-policy", "/terms"],
+  path: ["/", "/financial-freedom-calculator", "/real-worth-calculator", "/compass", "/events", "/events/*", "/privacy-policy", "/terms"],
   // Responses opt in to CDN caching with Netlify-CDN-Cache-Control
   cache: "manual",
 };

@@ -20,12 +20,13 @@ const ProtectedRoute: React.FC<ProtectedRouteProps> = ({ children }) => {
   }
 
   if (!user) {
+    // Booking a Compass call needs no sign-in: old links open the public page
+    if (/^\/dashboard\/compass\/?$/.test(location.pathname)) {
+      return <Navigate to={`/compass${location.search}`} replace />;
+    }
     // After signing in, come back to the page the visitor asked for (for
     // example a blog's "Book now" link to Compass), not the default page
     localStorage.setItem('redirect_after_login', location.pathname + location.search + location.hash);
-    if (location.pathname.startsWith('/dashboard/compass')) {
-      sessionStorage.setItem('auth_context_consultation', 'true');
-    }
     return <Navigate to="/auth" state={{ from: location }} replace />;
   }
 

@@ -28,7 +28,7 @@ const LOCAL_KEYS = [
   'redirect_after_login', 'post_auth_redirect', 'pending_referral_code',
   'utm_source', 'utm_medium', 'utm_campaign', 'vinca_ad_attribution',
 ];
-const SESSION_KEYS = ['ffr_pending_state', 'auth_context_blog', 'auth_context_consultation'];
+const SESSION_KEYS = ['ffr_pending_state', 'auth_context_blog', 'auth_context_consultation', 'auth_context_booked'];
 // Meta's own first-party cookies, so the sign-up still counts for the ad click
 const COOKIES = ['_fbp', '_fbc'];
 

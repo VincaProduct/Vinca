@@ -30,7 +30,8 @@ const typeLabel = (type: string) =>
 
 interface Booking {
   id: string;
-  user_id: string;
+  /** Empty for a booking made without signing in */
+  user_id: string | null;
   full_name: string;
   email: string;
   phone: string;

@@ -66,6 +66,11 @@ export const PAGE_SEO: Record<string, { title: string; description: string }> = 
     description:
       "See what your savings, FD, debt funds, gold and equity funds could be worth when you retire, in today's money after inflation. Free, no login. Illustration only.",
   },
+  '/compass': {
+    title: 'Book a Compass Call About Your Retirement Goal | Vinca Wealth',
+    description:
+      'A 5-minute intro call with the Vinca team about your retirement goal and mutual funds. No fee for the call. AMFI-registered Mutual Fund Distributor, ARN-293401.',
+  },
   '/events': {
     title: 'Events & Webinars on Investing and Retirement | Vinca Wealth',
     description:

@@ -31,7 +31,7 @@ export const HERO = {
   stories: [
     { key: 'score', title: 'Know your number', note: 'Your Freedom Score and what to fix' },
     { key: 'market', title: 'Read the market', note: 'P/E history and what your money is really worth' },
-    { key: 'compass', title: 'Talk to a real person', note: 'Compass: one person who knows your full picture' },
+    { key: 'compass', title: 'Talk to a real person', note: 'Compass: one person for your retirement goal' },
   ] as { key: 'score' | 'market' | 'compass'; title: string; note: string }[],
 };
 
@@ -45,7 +45,7 @@ export const PREVIEW = {
   cardsLabel: 'Inside your free dashboard',
   cardsHeading: 'Everything you need for your retirement, in one place',
   cards: [
-    { key: 'compass', title: 'Compass: a real person on your side', line: 'Book a free consultation. One person who knows your full picture keeps your plan on track.', badge: 'Our programme' },
+    { key: 'compass', title: 'Compass: a real person on your side', line: 'Book a 5-minute intro call. One person to talk to about your retirement goal.', badge: 'Our programme' },
     { key: 'score', title: 'Will my money last?', line: 'Your score, your gap, and how your plan holds up in bad years.' },
     { key: 'realworth', title: 'What will my savings really be worth?', line: 'Compare FD, gold, debt and equity after inflation.' },
     { key: 'market', title: 'What are markets doing?', line: 'Short updates in plain words.' },

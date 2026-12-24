@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { CalculatorInputs, CalculationResults } from "@/types/calculator";
 import { Lock } from "lucide-react";
+import { Link } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 import { calculateFFRScore, FFR_SCORE_STATUS } from "@/utils/ffrScore";
 
@@ -152,6 +153,10 @@ const MinimalResultsCard: React.FC<MinimalResultsCardProps> = ({
           </p>
         )}
 
+        <Button asChild size="lg" style={{ height: 'auto', minHeight: 52, padding: '12px 28px', fontSize: 16, fontWeight: 600, marginBottom: 20 }}>
+          <Link to={user ? '/dashboard/compass' : '/compass'}>Book a Compass call</Link>
+        </Button>
+
         {onEditInputs ? (
           <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 8 }}>
             <span style={{ fontSize: 13, color: 'var(--ui-text-muted)' }}>Not your numbers?</span>
@@ -220,7 +225,6 @@ const MinimalResultsCard: React.FC<MinimalResultsCardProps> = ({
           'Your full score breakdown — where each of your points comes from, across 5 areas',
           'The earliest age your money would be enough to retire',
           'Your foundations checklist: life and health insurance, emergency fund and SIP',
-          'A free consultation to go through your numbers with us',
         ].map((item, i, arr) => (
           <div key={i} style={{
             display: 'flex', alignItems: 'center', gap: 12, padding: '16px 20px',

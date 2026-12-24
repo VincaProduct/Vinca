@@ -378,13 +378,7 @@ export default function RealWorthCalculator({ mode }: { mode: Mode }) {
   // The page "Talk to our team" opens; kept in one place so it's easy to change
   const talkToTeam = () => {
     track('real_worth_talk_click');
-    if (user) {
-      navigate('/dashboard/compass');
-      return;
-    }
-    localStorage.setItem('redirect_after_login', '/dashboard/compass');
-    sessionStorage.setItem('auth_context_consultation', 'true');
-    navigate('/auth');
+    navigate(user ? '/dashboard/compass' : '/compass');
   };
 
   const togglePanel = (p: 'inflation' | 'rates') => {
@@ -604,7 +598,7 @@ export default function RealWorthCalculator({ mode }: { mode: Mode }) {
             <Button type="button" size="lg" variant="outline" onClick={talkToTeam}
               className="h-auto min-h-[56px] w-full flex-col gap-0 border-primary/50 py-3 text-foreground hover:bg-primary/5">
               <span className="text-[15px] font-semibold">Talk to our team</span>
-              <span className="text-xs font-normal text-muted-foreground">Free consultation</span>
+              <span className="text-xs font-normal text-muted-foreground">5-minute intro call</span>
             </Button>
           </div>
 
