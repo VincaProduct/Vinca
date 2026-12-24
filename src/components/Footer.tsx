@@ -89,7 +89,7 @@ const Footer = () => {
               families invest for retirement.
             </p>
             <div className="text-sm text-muted-foreground space-y-1 mb-6">
-              <p className="font-medium text-foreground/80">Vinca Investment Private Limited (Vinca Wealth)</p>
+              <p className="font-medium text-foreground/80">Vinca Investments Private Limited (Vinca Wealth)</p>
               <p>
                 AMFI-registered Mutual Fund Distributor ·{" "}
                 <span className="whitespace-nowrap">ARN-293401</span>

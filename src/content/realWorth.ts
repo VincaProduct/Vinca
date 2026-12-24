@@ -93,7 +93,7 @@ export const REAL_WORTH_COPY = {
     'Why 7%? Official inflation has averaged about 5-6%, but costs families care about, like healthcare, often rise faster. We use 7% to stay on the safe side.',
   disclaimer:
     'This is an illustration based on the numbers you entered and the rates shown. Actual returns will be different and can be negative. It is not a promise of returns or a recommendation of any scheme. Past performance may or may not be sustained in future. Mutual Fund investments are subject to market risks, read all scheme related documents carefully.',
-  entity: 'Vinca Investment Private Limited · AMFI-registered Mutual Fund Distributor · ARN-293401',
+  entity: 'Vinca Investments Private Limited · AMFI-registered Mutual Fund Distributor · ARN-293401',
 };
 
 export const REAL_WORTH_FAQS = [

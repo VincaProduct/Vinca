@@ -21,7 +21,7 @@ export const TERMS_OF_USE_HTML = `
 <section class="space-y-4">
   <h2 ${H2}>1. Who we are</h2>
   <p>
-    The Services are run by <strong>Vinca Investment Private Limited</strong> ("Vinca Wealth", "we", "us"),
+    The Services are run by <strong>Vinca Investments Private Limited</strong> ("Vinca Wealth", "we", "us"),
     CIN U65999KA2022PTC169569, with its registered office at 183/8, Adjacent to Daddy's Elixir Apartment,
     Singenagrahara, Huskur Post, Sarjapura Hobli, Phase II, Electronic City, Bengaluru, Karnataka 560100.
   </p>
@@ -137,7 +137,7 @@ export const TERMS_OF_USE_HTML = `
 <section class="space-y-4">
   <h2 ${H2}>10. Our content</h2>
   <p>
-    The Services, including our articles, tools, designs, logo and the name "Vinca Wealth", belong to Vinca Investment
+    The Services, including our articles, tools, designs, logo and the name "Vinca Wealth", belong to Vinca Investments
     Private Limited or its licensors. You may read and share links to our pages for personal use. Don't copy,
     republish or sell our content, or use our name or logo, without our written permission.
   </p>
@@ -166,7 +166,7 @@ export const TERMS_OF_USE_HTML = `
   <ul ${UL}>
     <li>Email: <a href="mailto:support@vincawealth.com">support@vincawealth.com</a></li>
     <li>Phone: +91 73868 09164</li>
-    <li>Address: Vinca Investment Private Limited, at the registered office in section 1</li>
+    <li>Address: Vinca Investments Private Limited, at the registered office in section 1</li>
   </ul>
   <p>We acknowledge complaints within 24 hours and aim to resolve them within 15 days.</p>
   <p>
