@@ -14,7 +14,7 @@ const UL = 'class="list-disc pl-6 space-y-2"';
 
 export const PRIVACY_POLICY_HTML = `
 <p class="text-lg">
-  This policy explains what personal data Vinca Investment Private Limited ("Vinca Wealth", "we", "us") collects
+  This policy explains what personal data Vinca Investments Private Limited ("Vinca Wealth", "we", "us") collects
   through vincawealth.com and its dashboard, why, who we share it with, and the choices and rights you have.
   It should be read with our <a href="/terms">Terms of Use</a>.
 </p>
@@ -22,7 +22,7 @@ export const PRIVACY_POLICY_HTML = `
 <section class="space-y-4">
   <h2 ${H2}>1. Who is responsible for your data</h2>
   <p>
-    Vinca Investment Private Limited, CIN U65999KA2022PTC169569, AMFI-registered Mutual Fund Distributor (ARN-293401),
+    Vinca Investments Private Limited, CIN U65999KA2022PTC169569, AMFI-registered Mutual Fund Distributor (ARN-293401),
     registered office at 183/8, Adjacent to Daddy's Elixir Apartment, Singenagrahara, Huskur Post, Sarjapura Hobli,
     Phase II, Electronic City, Bengaluru, Karnataka 560100. Contact: support@vincawealth.com, +91 73868 09164.
   </p>

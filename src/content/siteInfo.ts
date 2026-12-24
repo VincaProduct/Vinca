@@ -16,7 +16,7 @@ export const COMPANY = {
   cin: 'U65999KA2022PTC169569',
   insurancePosp: '1726204591',
   description:
-    'Vinca Wealth (Vinca Investment Private Limited) is a research-driven, AMFI-registered Mutual Fund Distributor in Bengaluru (Bangalore), India. We help families across India plan for retirement and financial freedom through goal-based mutual fund investing, portfolio monitoring and insurance planning.',
+    'Vinca Wealth (Vinca Investments Private Limited) is a research-driven, AMFI-registered Mutual Fund Distributor in Bengaluru (Bangalore), India. We help families across India plan for retirement and financial freedom through goal-based mutual fund investing, portfolio monitoring and insurance planning.',
   telephone: '+91-7386809164',
   email: 'support@vincawealth.com',
   address: {

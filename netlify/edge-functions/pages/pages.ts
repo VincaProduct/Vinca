@@ -338,7 +338,7 @@ const renderPrivacy = () => `
     <main style="padding-top: 96px; max-width: 896px; margin: 0 auto; padding-left: 16px; padding-right: 16px">
       <h1 style="font-size: 32px; font-weight: 700">Privacy Policy</h1>
       ${PRIVACY_POLICY_HTML}
-      <p>Vinca Investment Private Limited · AMFI-registered Mutual Fund Distributor · ARN-293401 · <a href="mailto:${escapeHtml(COMPANY.email)}">${escapeHtml(COMPANY.email)}</a></p>
+      <p>Vinca Investments Private Limited · AMFI-registered Mutual Fund Distributor · ARN-293401 · <a href="mailto:${escapeHtml(COMPANY.email)}">${escapeHtml(COMPANY.email)}</a></p>
     </main>`;
 
 const TERMS_PATH = "/terms";

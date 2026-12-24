@@ -7,7 +7,7 @@
 
 export const ARTICLE_DISCLAIMER =
   "This article is for general information and education only. It is not investment, tax or legal advice, " +
-  "or a recommendation to buy or sell any fund or security. Vinca Wealth (Vinca Investment Pvt Ltd) is an " +
+  "or a recommendation to buy or sell any fund or security. Vinca Wealth (Vinca Investments Pvt Ltd) is an " +
   "AMFI-registered Mutual Fund Distributor, ARN-293401. Mutual fund investments are subject to market risks; " +
   "read all scheme-related documents carefully. Past performance does not guarantee future returns.";
 
