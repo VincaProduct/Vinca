@@ -56,14 +56,7 @@ export const SimpleCTAComponent: React.FC<SimpleCTAComponentProps> = ({ cta, blo
       blog_post_id: blogPostId,
       event_type: 'click'
     });
-
-    // CTAs that go to sign-in are consultation requests: after signing in,
-    // the visitor lands on the booking page
-    if (href.startsWith('/auth')) {
-      localStorage.setItem('redirect_after_login', '/dashboard/compass');
-      sessionStorage.setItem('auth_context_consultation', 'true');
-    }
-  }, [cta.id, blogPostId, trackCTAEvent, href]);
+  }, [cta.id, blogPostId, trackCTAEvent]);
 
   // The button is a real link (so search engines follow it), with the click tracked
   const ctaButton = (className: string) => (

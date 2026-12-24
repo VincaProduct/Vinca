@@ -61,7 +61,7 @@ const HomeHero = () => {
               {!user && <span className="text-center text-xs text-muted-foreground">{HERO.primaryNote}</span>}
             </div>
             <Button size="lg" variant="outline" className="h-auto min-h-[52px] border-primary/50 px-6 py-3 text-base font-semibold"
-              onClick={() => openConsultation(navigate, !!user)}>
+              onClick={() => openConsultation(navigate)}>
               {HERO.secondary}
             </Button>
           </div>

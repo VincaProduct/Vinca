@@ -9,7 +9,9 @@
   <script>try { if (localStorage.getItem('theme') === 'dark') document.documentElement.classList.add('dark'); } catch (e) {}</script>
 
   <!-- Google Tag Manager -->
-  <script>(function (w, d, s, l, i) {
+  <script>
+    // Only on the live site: test sites and localhost must not send visits or conversions
+    if (/^(www\.)?vincawealth\.com$/.test(location.hostname)) (function (w, d, s, l, i) {
       w[l] = w[l] || []; w[l].push({
         'gtm.start':
           new Date().getTime(), event: 'gtm.js'

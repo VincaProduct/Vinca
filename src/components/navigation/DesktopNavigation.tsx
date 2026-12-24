@@ -112,23 +112,17 @@ const DesktopNavigation = ({ scrollToSection }: DesktopNavigationProps) => {
         </div>
         
         {user ? (
-          <Link to="/dashboard" className="group">
-            <Button className="bg-primary hover:bg-primary/90 text-primary-foreground text-sm xl:text-base px-4 xl:px-6 h-9 xl:h-10 whitespace-nowrap transition-all duration-300 ease-in-out hover:scale-105 hover:shadow-lg focus:scale-105 focus:shadow-lg group-hover:shadow-primary/25">
-              <span className="transition-transform duration-200 group-hover:translate-x-0.5">
-                Dashboard
-              </span>
-            </Button>
+          <Link to="/dashboard" className="px-2 py-2 text-sm xl:text-base font-medium text-foreground hover:text-primary transition-colors whitespace-nowrap">
+            Dashboard
           </Link>
         ) : (
-          <Button
-            onClick={handleSignInClick}
-            className="bg-primary hover:bg-primary/90 text-primary-foreground text-sm xl:text-base px-4 xl:px-6 h-9 xl:h-10 whitespace-nowrap transition-all duration-300 ease-in-out hover:scale-105 hover:shadow-lg focus:scale-105 focus:shadow-lg hover:shadow-primary/25"
-          >
-            <span className="transition-transform duration-200">
-              Sign In
-            </span>
-          </Button>
+          <button type="button" onClick={handleSignInClick} className="px-2 py-2 text-sm xl:text-base font-medium text-foreground hover:text-primary transition-colors whitespace-nowrap">
+            Sign In
+          </button>
         )}
+        <Button asChild className="text-sm xl:text-base px-4 xl:px-5 h-9 xl:h-10 whitespace-nowrap">
+          <Link to="/compass">Book a Compass call</Link>
+        </Button>
       </div>
     </div>
   );

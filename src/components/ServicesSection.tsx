@@ -33,9 +33,9 @@ const ServicesSection = () => {
       icon: ShieldCheck
     },
     {
-      title: 'Compass — One Person for Your Whole Plan',
-      description: 'One expert who knows your complete financial picture and actively manages your retirement plan.',
-      features: ['Dedicated wealth expert', 'Active portfolio oversight', 'Insurance and emergency fund coverage', 'Same-day responses'],
+      title: 'Compass: One Person to Talk To',
+      description: 'One-to-one retirement goal conversations, with regular check-ins on your mutual funds.',
+      features: ['Your contact person at Vinca', 'Regular check-ins on your mutual funds', 'No fee for the call', 'Same-day responses'],
       icon: Compass
     }
   ];

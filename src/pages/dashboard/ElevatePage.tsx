@@ -1,12 +1,7 @@
-import { useState, useEffect, useRef, useCallback } from 'react';
-import { trackEvent } from '@/lib/tracking';
+import { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { useAuth } from '@/contexts/AuthContext';
-import { supabase } from '@/integrations/supabase/client';
-import { Calendar } from '@/components/ui/calendar';
-import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
-import { format } from 'date-fns';
-import { User, TrendingUp, Shield, Zap, Compass as CompassIcon } from 'lucide-react';
+import CompassBookingModal from '@/components/compass/CompassBookingModal';
+import { User, TrendingUp, Zap, Compass as CompassIcon } from 'lucide-react';
 
 const GREEN   = '#06A969';
 const DARK_BG = '#0D2818';
@@ -14,13 +9,6 @@ const DARK_BG = '#0D2818';
 const INK       = 'var(--cp-ink)';
 const INK_SOFT  = 'var(--cp-ink-soft)';
 const INK_FAINT = 'var(--cp-ink-faint)';
-
-/** Inputs readable in both themes */
-const FIELD = 'w-full rounded-xl px-4 py-3 text-sm transition-colors focus:outline-none focus:ring-2 focus:ring-[#06A969]/30 focus:border-[#06A969]';
-const FIELD_STYLE = { background: 'var(--ui-surface)', color: 'var(--ui-text)', border: '1.5px solid var(--ui-line)' } as const;
-
-type ModalStep = 'q1' | 'q2' | 'q3' | 'phone' | 'booking' | 'booked' | 'ineligible';
-type Answers   = { investable_amount: string; concern: string; focus: string };
 
 // ─── Scroll-reveal hook ───────────────────────────────────────
 function useReveal(stagger = 150) {
@@ -75,10 +63,10 @@ function useRevealLeft(stagger = 180) {
 
 // ─── What's included (hero card roadmap) ──────────────────────
 const COMPASS_INCLUDES = [
-  { title: 'Your retirement roadmap',  desc: 'Built with you and reviewed every year' },
-  { title: 'Portfolio reviews',        desc: 'Mutual fund rebalancing suggestions when your plan needs them' },
-  { title: 'A complete coverage check', desc: 'Emergency fund, insurance cover and tax, with any gaps flagged' },
-  { title: 'Regular check-in calls',   desc: 'With the same point of contact, every time' },
+  { title: 'Your contact person at Vinca',   desc: 'The same person, every time' },
+  { title: 'Retirement goal conversations',  desc: 'One-to-one, about your goal and your numbers' },
+  { title: 'Regular check-ins',              desc: 'On your mutual funds' },
+  { title: 'Your questions answered',        desc: 'In plain words' },
 ];
 
 // One 8-second loop: the line fills top to bottom and each step lights up as
@@ -102,180 +90,39 @@ const Check = () => (
   </svg>
 );
 
-// ─── Progress dots ────────────────────────────────────────────
-function ProgressDots({ current }: { current: 0 | 1 | 2 }) {
-  return (
-    <div className="flex items-center gap-2 mb-8">
-      {[0, 1, 2].map((i) => (
-        <div key={i} className="h-2 rounded-full transition-all duration-300"
-          style={{ width: i === current ? 24 : 8, background: i <= current ? GREEN : 'var(--ui-line)' }} />
-      ))}
-    </div>
-  );
-}
-
-function QuestionScreen({ stepIndex, question, options, onSelect }: {
-  stepIndex: 0 | 1 | 2; question: string; options: string[]; onSelect: (val: string) => void;
-}) {
-  return (
-    <div>
-      <ProgressDots current={stepIndex} />
-      <h2 className="text-2xl font-bold mb-8 leading-snug" style={{ color: 'var(--ui-text)' }}>{question}</h2>
-      <div className="flex flex-col gap-3">
-        {options.map((opt) => (
-          <button key={opt} onClick={() => onSelect(opt)}
-            className="group flex items-center justify-between gap-3 text-left px-5 py-4 rounded-xl text-sm font-medium transition-all duration-150 cursor-pointer border-2 border-[color:var(--ui-line)] bg-[var(--ui-surface)] text-[color:var(--ui-text)] hover:border-[#06A969] hover:bg-[var(--ui-green-bg)] focus-visible:outline-none focus-visible:border-[#06A969]">
-            <span>{opt}</span>
-            <span className="text-base opacity-0 -translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 transition-all" style={{ color: GREEN }}>→</span>
-          </button>
-        ))}
-      </div>
-    </div>
-  );
-}
-
 // ─── Main component ───────────────────────────────────────────
 export default function ElevatePage() {
-  const { user }   = useAuth();
-  const navigate   = useNavigate();
-
-  const [modalOpen, setModalOpen]       = useState(false);
-  const [step, setStep]                 = useState<ModalStep>('q1');
-  const [sliding, setSliding]           = useState(false);
-  const [answers, setAnswers]           = useState<Answers>({ investable_amount: '', concern: '', focus: '' });
-  const [phone, setPhone]               = useState('');
-  const [phoneLoading, setPhoneLoading] = useState(false);
-  const [profilePhone, setProfilePhone] = useState<string | null>(null);
-  const [profileName, setProfileName]   = useState('');
-  const [profileEmail, setProfileEmail] = useState('');
-
-  const [bookingName, setBookingName]   = useState('');
-  const [bookingPhone, setBookingPhone] = useState('');
-  const [selectedDate, setSelectedDate] = useState<Date | undefined>(undefined);
-  const [calendarOpen, setCalendarOpen] = useState(false);
-  const [selectedSlot, setSelectedSlot] = useState('');
-  const [additionalInfo, setAdditionalInfo] = useState('');
-  const [bookingLoading, setBookingLoading] = useState(false);
+  const navigate = useNavigate();
+  const [modalOpen, setModalOpen] = useState(false);
   const [openFAQ, setOpenFAQ]           = useState<number | null>(null);
 
   // ffr score ref removed — not needed on this page
 
   const s2Ref    = useReveal(130);
-  const storyRef = useReveal(120);
   const leftRef  = useRevealLeft(160);
 
-  useEffect(() => {
-    if (!user) return;
-    supabase.from('profiles').select('full_name, email, phone').eq('id', user.id).single()
-      .then(({ data }) => {
-        if (!data) return;
-        setProfileName(data.full_name || '');
-        setProfileEmail(data.email || '');
-        setProfilePhone(data.phone ?? null);
-      });
-  }, [user]);
-
-  useEffect(() => {
-    if (profileName)  setBookingName(profileName);
-    if (profilePhone) setBookingPhone(profilePhone);
-  }, [profileName, profilePhone]);
-
-  const saveLead = useCallback(async (data: Answers, eligible: boolean) => {
-    if (!user) return;
-    await (supabase.from('elevate_leads') as any).insert({
-      user_id: user.id, investable_amount: data.investable_amount,
-      concern: data.concern || null, focus: data.focus || null, eligible,
-    });
-  }, [user]);
-
-  const openModal = useCallback(() => {
-    setStep('q1'); setAnswers({ investable_amount: '', concern: '', focus: '' });
-    setPhone(''); setSelectedDate(undefined); setCalendarOpen(false);
-    setSelectedSlot(''); setAdditionalInfo(''); setModalOpen(true);
-  }, []);
-
-  const goTo = useCallback((next: ModalStep) => {
-    setSliding(true);
-    setTimeout(() => { setStep(next); setSliding(false); }, 220);
-  }, []);
-
-  const handleQ1 = (investable_amount: string) => {
-    const next = { ...answers, investable_amount };
-    setAnswers(next);
-    if (investable_amount === 'Less than this for now') { saveLead(next, false); goTo('ineligible'); }
-    else goTo('q2');
-  };
-
-  const handleQ2 = (concern: string) => { setAnswers((a) => ({ ...a, concern })); goTo('q3'); };
-
-  const handleQ3 = async (focus: string) => {
-    const next = { ...answers, focus }; setAnswers(next);
-    await saveLead(next, true);
-    goTo('booking');
-  };
-
-  const handlePhone = async () => {
-    if (!phone.trim() || !user) return;
-    setPhoneLoading(true);
-    await supabase.from('profiles').update({ phone: phone.trim() }).eq('id', user.id);
-    setPhoneLoading(false); goTo('booking');
-  };
-
-  const handleBookingSubmit = async () => {
-    if (!selectedDate || !selectedSlot || !user) return;
-    setBookingLoading(true);
-    const name = bookingName || profileName;
-    const ph   = (bookingPhone || profilePhone || '').trim();
-    if (ph && ph !== profilePhone) await supabase.from('profiles').update({ phone: ph }).eq('id', user.id);
-    const preferredDate = format(selectedDate, 'yyyy-MM-dd');
-    const email = profileEmail || user.email || '';
-    const bookingId = crypto.randomUUID();
-    const { error: dbError } = await (supabase.from('consultation_bookings') as any).insert({
-      id: bookingId, user_id: user.id, full_name: name, email, phone: ph,
-      preferred_date: preferredDate, preferred_time_slot: selectedSlot,
-      consultation_type: 'compass_call', additional_info: additionalInfo || null, status: 'pending',
-    });
-    if (dbError) console.error('Booking DB error:', dbError);
-    // Google Ads / GA4: only for a booking that was saved (no name, email or phone)
-    else trackEvent('compass_booking', { event_id: bookingId });
-    // No Zoho Bookings appointment (or calendar invite) at this stage: the wealth
-    // manager is alerted through a Zoho CRM task (database trigger), calls the
-    // client, and books the detailed meeting herself.
-    setBookingLoading(false); goTo('booked');
-  };
+  const openModal = () => setModalOpen(true);
 
   const s2Items = [
-    { icon: <User size={22} color="white" />,       title: 'A dedicated point of contact',    desc: 'One wealth expert who knows your complete financial picture and guides every decision with you directly. The same person, every time.' },
-    { icon: <TrendingUp size={22} color="white" />, title: 'Active portfolio management',     desc: 'Your portfolio is reviewed and rebalanced proactively, not reactively. Markets shift. Your plan adjusts.' },
-    { icon: <Shield size={22} color="white" />,     title: 'Complete financial coverage',     desc: 'Insurance gaps, emergency fund, tax efficiency — mapped, reviewed, and optimised from day one. Nothing left unchecked.' },
-    { icon: <Zap size={22} color="white" />,        title: 'Always responsive',               desc: 'Questions answered. Decisions supported. Same-day responses — not when a slot opens up, when you need them.' },
+    { icon: <User size={22} color="white" />,       title: 'Your contact person at Vinca',          desc: 'One person who knows your retirement goal. The same person, every time.' },
+    { icon: <TrendingUp size={22} color="white" />, title: 'Regular check-ins on your mutual funds', desc: 'We look at your mutual funds with you and talk through what has changed.' },
+    { icon: <CompassIcon size={22} color="white" />, title: 'Your retirement goal',                  desc: 'We talk about when you want to retire and the gap in your numbers.' },
+    { icon: <Zap size={22} color="white" />,        title: 'Always responsive',                     desc: 'Same-day responses to your questions, not when a slot opens up.' },
   ];
 
   const faqs = [
     { q: 'Is Compass right for me?',
-      a: 'Compass is for people with a clear retirement goal who want a dedicated programme — not a one-off product or review — actively working on it. If you want your retirement plan built, managed, and kept on track, Compass is for you.' },
+      a: 'Compass is for people with a retirement goal who want one person to talk to about it, instead of doing it alone.' },
     { q: 'What does Compass actually do?',
-      a: 'Your retirement plan is reviewed, your portfolio rebalanced where needed, your insurance and tax position checked, and any life changes factored in. You receive a clear update and next steps — without having to ask.' },
-    { q: 'What if my dedicated wealth expert changes?',
-      a: 'Your entire retirement plan, portfolio history, and context lives in Vinca\'s system — not with any individual. If your primary contact changes, another expert picks up exactly where they left off. Your programme never restarts.' },
+      a: 'You get one-to-one conversations about your retirement goal and regular check-ins on your mutual funds.' },
+    { q: 'What if my contact person changes?',
+      a: 'Your goal and history stay with Vinca, not with one individual, so the next person continues from the same place.' },
     { q: 'What does it cost?',
       a: 'There is no fee for Compass. As an AMFI-registered mutual fund distributor, Vinca earns commission from fund houses on investments made through us, and we disclose this upfront.' },
     { q: 'How do I get started?',
-      a: 'Answer 3 questions. Takes 2 minutes. If eligible, your Compass programme is activated within 48 hours.' },
+      a: 'Answer 3 short questions and pick a time. We call you for a 5-minute intro call.' },
     { q: 'Is my financial data safe?',
-      a: 'Yes. Encrypted, never sold, never shared with third parties. Vinca is AMFI registered.' },
-  ];
-
-  const stories = [
-    { initials: 'RM', name: 'Rahul M.', role: 'Engineering Manager, Bangalore',
-      quote: '"I used to spend every Sunday stressing about my portfolio. Now I spend it with my kids."',
-      result: 'Retirement readiness score: 31 → 74 in 4 months' },
-    { initials: 'PS', name: 'Priya S.', role: 'Founder, Hyderabad',
-      quote: '"I had savings but no plan. Compass gave me a plan that actually gets reviewed and updated."',
-      result: 'Closed a ₹45K/month investment gap without changing lifestyle' },
-    { initials: 'AT', name: 'Ankit T.', role: 'Senior Engineer, Pune',
-      quote: '"I thought I needed to understand markets to retire well. Turns out I just needed the right programme."',
-      result: 'Retirement plan secured 3 years ahead of schedule' },
+      a: 'Yes. Encrypted, never sold. See our Privacy Policy for who helps us run the service. Vinca is AMFI registered.' },
   ];
 
   return (
@@ -324,7 +171,7 @@ export default function ElevatePage() {
             <div className="cp-rise" style={{ animationDelay: '0ms' }}>
               <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full" style={{ background: DARK_BG, border: '1px solid rgba(6,169,105,0.35)' }}>
                 <CompassIcon size={13} color={GREEN} />
-                <span className="text-[11px] font-bold tracking-widest text-white uppercase">Private Programme · Vinca Wealth</span>
+                <span className="text-[11px] font-bold tracking-widest text-white uppercase">Vinca Wealth</span>
               </div>
             </div>
 
@@ -337,19 +184,19 @@ export default function ElevatePage() {
 
             <div className="cp-rise" style={{ animationDelay: '180ms' }}>
               <p className="text-xl font-medium leading-snug" style={{ color: INK_SOFT }}>
-                Vinca's private retirement management programme.
+                One-to-one retirement goal conversations.
               </p>
             </div>
 
             <p className="cp-rise text-base text-gray-500 leading-relaxed" style={{ animationDelay: '300ms' }}>
-              A dedicated programme that actively manages your wealth and retirement plan — not a product you buy and forget, but an ongoing engagement that keeps your retirement on track.
+              One person at Vinca to talk to about your retirement goal, who helps you stay regular with your mutual fund investments.
             </p>
 
             <div className="cp-rise flex flex-col gap-3" style={{ animationDelay: '420ms' }}>
               <button onClick={openModal}
                 className="w-fit px-8 py-4 rounded-full font-semibold text-white text-sm transition-all duration-200 hover:opacity-90 hover:scale-[1.02]"
                 style={{ background: GREEN }}>
-                Check My Eligibility →
+                Book a Compass call →
               </button>
             </div>
           </div>
@@ -411,12 +258,12 @@ export default function ElevatePage() {
 
           <div className="grid grid-cols-3 gap-0 max-md:grid-cols-1" style={{ borderLeft: '1px solid var(--ui-line)' }}>
             {[
-              { step: '01', time: '2 minutes',  title: 'Check eligibility',
-                body: 'Answer 3 questions about your investment capacity. Compass is selective — we want the programme to be right for you before we activate it.' },
-              { step: '02', time: 'Within 48h', title: 'Your programme begins',
-                body: 'Your retirement roadmap is built. Your portfolio reviewed. Your wealth expert has studied your complete picture before the first call.' },
-              { step: '03', time: 'Every month', title: 'Active management, ongoing',
-                body: 'Compass handles the work — reviews, rebalancing, tax, insurance. You stay informed. Your retirement date stays on track.' },
+              { step: '01', time: '2 minutes',  title: 'Answer and pick a time',
+                body: 'Answer 3 short questions, then choose a time from Monday to Saturday, from tomorrow onwards.' },
+              { step: '02', time: '5 minutes', title: 'We call you',
+                body: 'A short intro call around the time you chose. If you want to go further, we agree a time for a longer conversation.' },
+              { step: '03', time: 'Ongoing', title: 'Regular check-ins',
+                body: 'We check in on your mutual funds and your retirement goal, and help you stay regular with your investments.' },
             ].map(s => (
               <div key={s.step} className="px-10 py-10 max-md:px-6 max-md:py-8" style={{ borderRight: '1px solid var(--ui-line)' }}>
                 <div className="flex items-center gap-3 mb-6">
@@ -440,7 +287,7 @@ export default function ElevatePage() {
             What Compass covers
           </p>
           <h2 className="text-5xl font-black text-white mb-20 max-w-lg leading-tight max-md:text-3xl">
-            Active management.<br />Every month.
+            One person.<br />Your retirement goal.
           </h2>
 
           <div ref={s2Ref} className="grid grid-cols-2 max-md:grid-cols-1"
@@ -478,16 +325,16 @@ export default function ElevatePage() {
 
             <div ref={leftRef} className="flex-1 flex flex-col">
               <p className="text-xl text-gray-500 leading-relaxed mb-12 font-medium">
-                A retirement plan that sits in a spreadsheet is not a plan. It needs to be actively managed, month after month.
+                A retirement plan that sits in a spreadsheet is not a plan. It helps to have someone to talk to, and to look at it regularly.
               </p>
 
               {[
-                { label: 'You have a retirement goal. No one is actively working toward it.',
-                  body: 'You have the income and the intention. What is missing is a programme that actually executes — not a product, not a one-time plan, but ongoing active management.' },
-                { label: 'Your wealth is growing. Your plan is not keeping up.',
-                  body: 'Income has changed. Markets have moved. Life has happened. Without active management, even a good plan drifts off course.' },
-                { label: 'You want to retire on time. Not approximately. On time.',
-                  body: 'Compass holds your retirement date accountable — with monthly reviews, proactive course corrections, and a wealth expert who knows your numbers.' },
+                { label: 'You have a retirement goal, but no one to talk to about it.',
+                  body: 'You have the income and the intention. Compass gives you one person at Vinca to talk it through with.' },
+                { label: 'Your income has changed. Your SIPs have not.',
+                  body: 'Life moves on and old SIPs stay the same. Regular check-ins help you see where you stand.' },
+                { label: 'You want to stay regular with your investments.',
+                  body: 'Your contact person at Vinca helps you stay regular with your mutual fund investments.' },
               ].map((item, i) => (
                 <div key={i} className="py-8" style={{ borderTop: '1px solid var(--ui-muted)' }}>
                   <p className="font-bold text-gray-900 text-lg mb-2">{item.label}</p>
@@ -509,35 +356,7 @@ export default function ElevatePage() {
         </div>
       </section>
 
-      {/* ══════════════════════════════════════════════════════
-          SECTION 5 — WHAT CLIENTS SAY
-      ══════════════════════════════════════════════════════ */}
-      <section className="w-full" style={{ background: 'var(--ui-subtle)' }}>
-        <div className="max-w-6xl mx-auto px-20 py-24 max-md:px-5 max-md:py-14">
-          <p className="text-[11px] tracking-widest uppercase text-gray-400 mb-16">What clients say</p>
-
-          <div ref={storyRef} className="grid grid-cols-3 gap-6 max-md:grid-cols-1">
-            {stories.map((s) => (
-              <div key={s.name} className="bg-white rounded-2xl p-8 flex flex-col" style={{ boxShadow: '0 2px 16px rgba(0,0,0,0.05)' }}>
-                <div className="flex items-center gap-3 mb-7">
-                  <div className="w-10 h-10 rounded-full flex items-center justify-center flex-shrink-0 text-xs font-bold text-white"
-                    style={{ background: DARK_BG }}>
-                    {s.initials}
-                  </div>
-                  <div>
-                    <p className="font-bold text-gray-900 text-sm">{s.name}</p>
-                    <p className="text-gray-400 text-xs">{s.role}</p>
-                  </div>
-                </div>
-                <p className="text-base font-semibold text-gray-800 leading-relaxed italic flex-1 mb-6">{s.quote}</p>
-                <div className="pt-4" style={{ borderTop: '1px solid var(--ui-muted)' }}>
-                  <p className="text-xs font-semibold" style={{ color: GREEN }}>{s.result}</p>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
+      {/* Client quotes are hidden until they are confirmed */}
 
       {/* ══════════════════════════════════════════════════════
           SECTION 6 — FAQ
@@ -571,174 +390,21 @@ export default function ElevatePage() {
         <div className="relative z-10 flex flex-col items-center">
           <CompassIcon size={32} color={GREEN} className="mb-6" />
           <h2 className="text-5xl font-black text-white mb-4 max-md:text-3xl">
-            Your retirement deserves<br />active management.
+            Talk to a real person<br />about your retirement goal.
           </h2>
           <p className="text-gray-400 mb-10 text-base max-w-md">
-            Compass. Vinca's private retirement management programme.
+            A 5-minute intro call. No fee.
           </p>
           <button onClick={openModal}
             className="font-bold px-10 py-4 rounded-full text-base text-white transition-all duration-200 hover:scale-[1.03] hover:opacity-95"
             style={{ background: GREEN, boxShadow: '0 10px 30px rgba(6,169,105,0.35)' }}>
-            Check My Eligibility →
+            Book a Compass call →
           </button>
           <p className="text-sm mt-5" style={{ color: 'rgba(255,255,255,0.3)' }}>No obligation. No spam.</p>
         </div>
       </section>
 
-      {/* ══════════════════════════════════════════════════════
-          ELIGIBILITY MODAL
-      ══════════════════════════════════════════════════════ */}
-      {modalOpen && (
-        <div className="fixed inset-0 z-50 flex justify-center p-4 sm:p-6 overflow-y-auto"
-          style={{ background: 'rgba(0,0,0,0.55)', fontFamily: "'Plus Jakarta Sans', sans-serif" }}>
-          <button onClick={() => setModalOpen(false)}
-            className="fixed top-5 right-5 w-11 h-11 bg-white border border-gray-200 rounded-full flex items-center justify-center text-gray-500 cursor-pointer z-50 shadow-md hover:bg-gray-50 transition-colors">
-            ✕
-          </button>
-
-          <div className="my-auto bg-white rounded-3xl w-full shadow-2xl max-w-lg p-12 max-md:p-6"
-            style={{ opacity: sliding ? 0 : 1, transform: sliding ? 'translateX(16px)' : 'translateX(0)', transition: 'opacity 0.22s ease, transform 0.22s ease' }}>
-
-            {step === 'q1' && <QuestionScreen stepIndex={0} question="How much are you ready to invest?" options={['₹25,000+/month via SIP','₹10 lakh+ as a lump sum','Both','Less than this for now']} onSelect={handleQ1} />}
-            {step === 'q2' && <QuestionScreen stepIndex={1} question="What is your biggest financial concern right now?" options={['I do not have a clear retirement plan','My savings are not growing fast enough','I keep postponing financial planning','I want to retire early but do not know how']} onSelect={handleQ2} />}
-            {step === 'q3' && <QuestionScreen stepIndex={2} question="What is your primary focus?" options={['Planning for retirement','Building wealth for my family','Both retirement and wealth building','Not sure yet — I need guidance']} onSelect={handleQ3} />}
-
-            {step === 'booking' && (() => {
-              // Earliest day is tomorrow, so the wealth manager has time to prepare
-              const tomorrow = new Date(); tomorrow.setHours(0,0,0,0); tomorrow.setDate(tomorrow.getDate() + 1);
-              const phoneDigits = (bookingPhone || profilePhone || '').replace(/\D/g, '');
-              const phoneOk = phoneDigits.length >= 10;
-              const TIME_SLOTS = ['9:00 AM','10:00 AM','11:00 AM','2:00 PM','3:00 PM','4:00 PM','5:00 PM'];
-              const canSubmit = selectedDate && selectedSlot && phoneOk && !bookingLoading;
-              return (
-                <div>
-                  <div className="flex items-center gap-3 mb-8">
-                    <div className="w-9 h-9 rounded-full flex items-center justify-center flex-shrink-0"
-                      style={{ background: 'var(--ui-green-bg)', border: `1.5px solid ${GREEN}`, color: GREEN, fontSize: 16 }}>✓</div>
-                    <div>
-                      <h2 className="text-xl font-bold text-gray-900 leading-tight">Book your Compass call</h2>
-                      <p className="text-sm text-gray-400">Our wealth manager will call you around the time you choose.</p>
-                    </div>
-                  </div>
-                  <div className="mb-6">
-                    <p className="text-xs font-semibold text-gray-400 uppercase tracking-widest mb-3">Your details</p>
-                    <div className="space-y-3">
-                      <input type="text" value={bookingName} onChange={e => setBookingName(e.target.value)} placeholder="Full name"
-                        className={FIELD} style={FIELD_STYLE} />
-                      <input type="text" value={profileEmail} disabled
-                        className={`${FIELD} cursor-not-allowed`} style={{ ...FIELD_STYLE, background: 'var(--ui-muted)', color: 'var(--ui-text-muted)' }} />
-                      <input type="tel" value={bookingPhone} onChange={e => setBookingPhone(e.target.value)} placeholder="Phone number (we'll call you on this)" required
-                        className={FIELD} style={FIELD_STYLE} />
-                    </div>
-                  </div>
-                  <div className="mb-6">
-                    <p className="text-xs font-semibold text-gray-400 uppercase tracking-widest mb-3">Select a date</p>
-                    <Popover open={calendarOpen} onOpenChange={setCalendarOpen}>
-                      <PopoverTrigger asChild>
-                        <button className={`${FIELD} text-left flex items-center justify-between`}
-                          style={{ ...FIELD_STYLE, fontFamily: "'Plus Jakarta Sans', sans-serif" }}>
-                          <span className={selectedDate ? 'font-medium' : ''} style={{ color: selectedDate ? 'var(--ui-text)' : 'var(--ui-text-faint)' }}>
-                            {selectedDate ? format(selectedDate, 'dd MMMM yyyy') : 'Pick a date'}
-                          </span>
-                          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#9CA3AF" strokeWidth="2">
-                            <rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>
-                          </svg>
-                        </button>
-                      </PopoverTrigger>
-                      <PopoverContent className="w-auto p-0 rounded-2xl border border-gray-100 shadow-xl" align="start">
-                        <Calendar mode="single" selected={selectedDate}
-                          onSelect={(date) => { setSelectedDate(date); setCalendarOpen(false); }}
-                          disabled={{ before: tomorrow }}
-                          classNames={{
-                            months: 'w-full', month: 'w-full',
-                            caption: 'flex justify-between items-center px-4 py-3 border-b border-gray-100',
-                            caption_label: 'text-sm font-bold text-gray-900', nav: 'flex gap-1',
-                            nav_button: 'w-7 h-7 rounded-lg border border-gray-200 flex items-center justify-center hover:bg-gray-50 transition-colors bg-white',
-                            nav_button_previous: 'static', nav_button_next: 'static',
-                            table: 'w-full px-3 pb-3', head_row: 'flex justify-between mt-3',
-                            head_cell: 'text-gray-400 font-medium text-xs w-9 text-center',
-                            row: 'flex justify-between mt-1', cell: 'w-9 h-9 text-center p-0',
-                            day: 'w-9 h-9 rounded-xl text-sm font-medium text-[color:var(--ui-text)] hover:bg-[var(--ui-green-bg)] hover:text-[color:var(--ui-green-text)] transition-colors',
-                            day_selected: '!bg-green-600 !text-white hover:!bg-green-600 hover:!text-white rounded-xl font-semibold',
-                            day_today: '!text-[#06A969] font-bold', day_disabled: '!text-[color:var(--ui-text-faint)] opacity-40 cursor-not-allowed hover:bg-transparent', day_outside: '!text-[color:var(--ui-text-faint)] opacity-40',
-                          }} />
-                      </PopoverContent>
-                    </Popover>
-                  </div>
-                  <div className="mb-6">
-                    <p className="text-xs font-semibold text-gray-400 uppercase tracking-widest mb-3">Select a time</p>
-                    <div className="grid grid-cols-4 gap-2 max-md:grid-cols-3">
-                      {TIME_SLOTS.map(slot => (
-                        <button key={slot} onClick={() => setSelectedSlot(slot)}
-                          className="py-2.5 px-3 rounded-xl text-sm font-medium border transition-all duration-150"
-                          style={selectedSlot === slot ? { background: GREEN, color: 'white', border: `1.5px solid ${GREEN}` } : { background: 'var(--ui-surface)', color: 'var(--ui-text-body)', border: '1.5px solid var(--ui-line)' }}>
-                          {slot}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                  <div className="mb-8">
-                    <p className="text-xs font-semibold text-gray-400 uppercase tracking-widest mb-3">Anything specific? <span className="normal-case font-normal">(optional)</span></p>
-                    <textarea value={additionalInfo} onChange={e => setAdditionalInfo(e.target.value)}
-                      placeholder="E.g. I want to discuss early retirement planning..." rows={3}
-                      className={`${FIELD} resize-none`} style={FIELD_STYLE} />
-                  </div>
-                  <button onClick={handleBookingSubmit} disabled={!canSubmit}
-                    className="w-full py-4 rounded-xl font-semibold text-white text-sm transition-all duration-150 disabled:opacity-40"
-                    style={{ background: GREEN }}>
-                    {bookingLoading ? 'Booking...' : 'Book My Compass Call →'}
-                  </button>
-                </div>
-              );
-            })()}
-
-            {step === 'booked' && (
-              <div className="text-center py-4">
-                <div className="w-16 h-16 rounded-full flex items-center justify-center text-3xl mx-auto mb-6"
-                  style={{ background: 'var(--ui-green-bg)', border: `2px solid ${GREEN}`, color: GREEN }}>✓</div>
-                <h2 className="text-2xl font-bold text-gray-900 mb-2">Compass call booked.</h2>
-                <p className="text-gray-500 text-sm leading-relaxed mb-2">
-                  Our wealth manager will call you around {selectedSlot} on {selectedDate && format(selectedDate, 'EEEE, dd MMMM')}.
-                </p>
-                <p className="text-gray-400 text-sm mb-8">Confirmation goes to <strong>{profileEmail}</strong>.</p>
-                <button onClick={() => setModalOpen(false)}
-                  className="px-8 py-3 rounded-full font-semibold text-white text-sm transition-opacity hover:opacity-90"
-                  style={{ background: GREEN }}>
-                  Done
-                </button>
-              </div>
-            )}
-
-            {step === 'ineligible' && (
-              <div className="text-center">
-                <div className="w-14 h-14 rounded-full flex items-center justify-center text-2xl mx-auto mb-5"
-                  style={{ background: 'var(--ui-amber-bg)', border: '2px solid #F59E0B', color: 'var(--ui-amber-text)' }}>ℹ</div>
-                <h2 className="text-2xl font-bold text-gray-900 mb-3">Not the right moment — yet.</h2>
-                <p className="text-gray-500 text-sm leading-relaxed mb-6 max-w-sm mx-auto">
-                  Compass works best with at least ₹25K/month via SIP or ₹10 lakh lump sum. Build your foundation first — then come back.
-                </p>
-                <div className="bg-gray-50 rounded-2xl p-5 mb-6 text-left max-w-sm mx-auto">
-                  <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1">Special situation?</p>
-                  <p className="text-sm text-gray-600 leading-relaxed">
-                    Write to{' '}
-                    <a href="mailto:support@vincawealth.com?subject=Compass Eligibility" className="font-semibold underline" style={{ color: GREEN }}>
-                      support@vincawealth.com
-                    </a>
-                    {' '}and we'll help you find the right path forward.
-                  </p>
-                </div>
-                <button onClick={() => { setModalOpen(false); navigate('/dashboard/ffr'); }}
-                  className="px-8 py-3 rounded-full font-semibold text-white text-sm transition-opacity hover:opacity-90"
-                  style={{ background: GREEN }}>
-                  Calculate My Freedom Score →
-                </button>
-              </div>
-            )}
-
-          </div>
-        </div>
-      )}
-
+      <CompassBookingModal open={modalOpen} onOpenChange={setModalOpen} />
     </div>
   );
 }

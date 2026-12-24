@@ -672,7 +672,7 @@ function NextMoveChapter() {
           Book a consultation about your plan
         </p>
         <p style={{ fontSize: 15, color: 'rgba(255,255,255,0.85)', marginBottom: 28, lineHeight: 1.65 }}>
-          You've seen your gap. Book 30 minutes with our team to go through your numbers and your options.
+          You've seen your gap. Book a 5-minute intro call with our team to talk about your numbers.
         </p>
         <button
           onClick={() => window.location.href = '/dashboard/compass'}
@@ -685,7 +685,7 @@ function NextMoveChapter() {
             transition: 'all 0.2s ease', marginBottom: 16,
           }}
         >
-          Book a Free 30-Min Session →
+          Book a Compass call →
         </button>
         <p style={{ fontSize: 13, color: 'rgba(255,255,255,0.75)', margin: 0 }}>
           ⭐ Free session. No obligation. No spam.

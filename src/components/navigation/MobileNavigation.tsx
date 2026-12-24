@@ -195,22 +195,18 @@ const MobileNavigation = ({ scrollToSection }: MobileNavigationProps) => {
               </div>
               
               {/* Action Buttons */}
-              <div className="pt-4 mt-4 border-t border-border/30">
+              <div className="pt-4 mt-4 border-t border-border/30 grid gap-1">
+                <Button asChild size="lg" className="w-full">
+                  <Link to="/compass" onClick={() => setIsMenuOpen(false)}>Book a Compass call</Link>
+                </Button>
                 {user ? (
-                  <Link to="/dashboard" onClick={() => setIsMenuOpen(false)}>
-                    <Button className="bg-primary hover:bg-primary/90 text-primary-foreground w-full transition-all duration-300 ease-in-out hover:scale-[1.02] hover:shadow-lg group">
-                      <span className="transition-transform duration-200 group-hover:translate-x-1">
-                        Dashboard
-                      </span>
-                    </Button>
+                  <Link to="/dashboard" onClick={() => setIsMenuOpen(false)} className="py-3 text-center font-medium text-foreground hover:text-primary">
+                    Dashboard
                   </Link>
                 ) : (
-                  <Button
-                    onClick={handleSignInClick}
-                    className="bg-primary hover:bg-primary/90 text-primary-foreground w-full transition-all duration-300 ease-in-out hover:scale-[1.02] hover:shadow-lg"
-                  >
+                  <button type="button" onClick={handleSignInClick} className="py-3 text-center font-medium text-foreground hover:text-primary">
                     Sign In
-                  </Button>
+                  </button>
                 )}
               </div>
             </div>

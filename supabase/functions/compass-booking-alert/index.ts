@@ -2,6 +2,9 @@
 // ("Compass intro call: <name>"), linked to the client's Zoho contact.
 // A Zoho workflow rule emails each new task to the wealth manager.
 //
+// A booking made without signing in has no contact yet: it is found in Zoho by
+// email, or created with the phone number and ad details.
+//
 // Called by the database (trigger on consultation_bookings) with { booking_id }.
 // It reads the booking itself with the service key, and does nothing for a
 // booking that already has a task, so calling it twice cannot duplicate tasks.
@@ -53,6 +56,60 @@ const niceDate = (iso: string) =>
     weekday: "short", day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Kolkata",
   });
 
+type Row = Record<string, any>; // deno-lint-ignore-line no-explicit-any
+
+/** The Zoho contact of someone who booked without signing in: found by email, or created */
+async function publicContact(booking: Row, token: string): Promise<string | null> {
+  const ad: Row = booking.attribution || {};
+  const india = (iso: string) =>
+    new Date(new Date(iso).getTime() + 5.5 * 60 * 60 * 1000).toISOString().slice(0, 19) + "+05:30";
+  const details: Row = {
+    Phone: booking.phone,
+    Lead_Source: "Consultation CTA",
+    UTM_Source: ad.utm_source,
+    UTM_Medium: ad.utm_medium,
+    UTM_Campaign: ad.utm_campaign,
+    UTM_Term: ad.utm_term,
+    UTM_Content: ad.utm_content,
+    Google_Click_ID: ad.gclid || ad.gbraid || ad.wbraid,
+    Meta_Click_ID: ad.fbclid,
+    Meta_Click_Time: ad.fbclid_at && !Number.isNaN(Date.parse(ad.fbclid_at)) ? india(ad.fbclid_at) : undefined,
+    Landing_Page: ad.landing_page,
+  };
+  const zoho = async (method: string, path: string, data?: Row) => {
+    const res = await fetch(`${ZOHO_API}/crm/v8/${path}`, {
+      method,
+      headers: { Authorization: `Zoho-oauthtoken ${token}`, "Content-Type": "application/json" },
+      ...(data ? { body: JSON.stringify({ data: [data] }) } : {}),
+    });
+    const raw = await res.text(); // 204 with no body when nothing is found
+    if (!res.ok) throw new Error(`Zoho contact ${res.status}: ${raw}`);
+    return raw ? JSON.parse(raw) : null;
+  };
+
+  const found = await zoho("GET", `Contacts/search?email=${encodeURIComponent(booking.email)}&fields=id,${Object.keys(details).join(",")}`);
+  const existing: Row | undefined = found?.data?.[0];
+  // Only fill what is empty: never overwrite what the team already has
+  const fill = Object.fromEntries(Object.entries(details).filter(([key, value]) => value && !existing?.[key]));
+  if (existing) {
+    if (Object.keys(fill).length) await zoho("PUT", `Contacts/${existing.id}`, fill);
+    return existing.id;
+  }
+
+  const [first, ...rest] = String(booking.full_name).trim().split(/\s+/);
+  const created = await zoho("POST", "Contacts", {
+    First_Name: rest.length ? first : "",
+    Last_Name: rest.length ? rest.join(" ") : first,
+    Email: booking.email,
+    User_Type: "Basic",
+    Description: "Booked a Compass call on vincawealth.com without signing in",
+    ...fill,
+  });
+  const row = created?.data?.[0];
+  if (row?.code !== "SUCCESS") throw new Error(`Zoho contact: ${JSON.stringify(created)}`);
+  return row.details.id;
+}
+
 serve(async (req) => {
   let bookingId = "";
   try {
@@ -65,9 +122,11 @@ serve(async (req) => {
     if (!booking) return json({ success: false, error: "Booking not found" }, 404);
     if (booking.zoho_task_id) return json({ success: true, skipped: "task already created" });
 
-    const [profile] = await db(`profiles?id=eq.${booking.user_id}&select=zoho_contact_id,lead_source,utm_source`);
+    const [profile] = booking.user_id
+      ? await db(`profiles?id=eq.${booking.user_id}&select=zoho_contact_id,lead_source,utm_source`)
+      : [null];
     // The Compass answers are a bonus: the alert must not fail without them
-    const [lead] = await db(
+    const [lead] = booking.answers ? [booking.answers] : !booking.user_id ? [null] : await db(
       `elevate_leads?user_id=eq.${booking.user_id}&select=investable_amount,concern,focus&order=created_at.desc&limit=1`,
     ).catch((e) => { console.error("Compass answers not read:", e); return [null]; });
 
@@ -84,7 +143,8 @@ serve(async (req) => {
       `Main concern: ${lead?.concern || "-"}`,
       `Focus: ${lead?.focus || "-"}`,
       booking.additional_info ? `Notes from client: ${booking.additional_info}` : "",
-      profile?.utm_source ? `Came from: ${profile.utm_source}` : "",
+      profile?.utm_source || booking.attribution?.utm_source
+        ? `Came from: ${profile?.utm_source || booking.attribution.utm_source}` : "",
       ``,
       `Next: call them, explain Vinca briefly, and agree a time for the Compass meeting.`,
     ].filter((line) => line !== "").join("\n");
@@ -96,9 +156,21 @@ serve(async (req) => {
       Priority: "High",
       Description: description,
     };
-    if (profile?.zoho_contact_id) task.Who_Id = { id: profile.zoho_contact_id };
 
     const token = await zohoToken();
+    let contactId = profile?.zoho_contact_id || booking.zoho_contact_id || null;
+    if (!contactId && !booking.user_id) {
+      // The alert must go out even if the contact step fails
+      contactId = await publicContact(booking, token)
+        .catch((e) => { console.error("Contact not linked:", e); return null; });
+      if (contactId) {
+        await db(`consultation_bookings?id=eq.${bookingId}`, {
+          method: "PATCH",
+          body: JSON.stringify({ zoho_contact_id: contactId }),
+        });
+      }
+    }
+    if (contactId) task.Who_Id = { id: contactId };
     const res = await fetch(`${ZOHO_API}/crm/v8/Tasks`, {
       method: "POST",
       headers: { Authorization: `Zoho-oauthtoken ${token}`, "Content-Type": "application/json" },

@@ -13,8 +13,5 @@ export const openDashboardPage = (navigate: NavigateFunction, signedIn: boolean,
   navigate('/auth');
 };
 
-/** "Talk to our team": sign in, then Compass to book (recorded as a consultation lead) */
-export const openConsultation = (navigate: NavigateFunction, signedIn: boolean) => {
-  if (!signedIn) sessionStorage.setItem('auth_context_consultation', 'true');
-  openDashboardPage(navigate, signedIn, '/dashboard/compass');
-};
+/** Every signed-out or public booking button opens the public Compass page */
+export const openConsultation = (navigate: NavigateFunction) => navigate('/compass');
