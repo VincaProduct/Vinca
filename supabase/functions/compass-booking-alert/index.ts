@@ -65,7 +65,7 @@ async function publicContact(booking: Row, token: string): Promise<string | null
     new Date(new Date(iso).getTime() + 5.5 * 60 * 60 * 1000).toISOString().slice(0, 19) + "+05:30";
   const details: Row = {
     Phone: booking.phone,
-    Lead_Source: "Consultation CTA",
+    Lead_Source: "Compass Call",
     UTM_Source: ad.utm_source,
     UTM_Medium: ad.utm_medium,
     UTM_Campaign: ad.utm_campaign,

@@ -84,7 +84,7 @@ const AuthPage = () => {
     if (sessionStorage.getItem('ffr_pending_state')) {
       leadSource = 'Calculator';
     } else if (sessionStorage.getItem('auth_context_booked') === 'true' || sessionStorage.getItem('auth_context_consultation') === 'true') {
-      leadSource = 'Consultation CTA';
+      leadSource = 'Compass Call';
     } else if (sessionStorage.getItem('auth_context_blog')) {
       leadSource = 'Blog Article';
     } else {
