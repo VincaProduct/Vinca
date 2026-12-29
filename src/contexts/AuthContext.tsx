@@ -4,6 +4,7 @@ import { readAttribution, clearAttribution } from '@/lib/adAttribution';
 import { trackEvent } from '@/lib/tracking';
 import { User, Session } from '@supabase/supabase-js';
 import { supabase } from '@/integrations/supabase/client';
+import { clearLocalPlan } from '@/lib/savedPlan';
 
 interface AuthContextType {
   user: User | null;
@@ -135,6 +136,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     localStorage.removeItem('sb-xmmyjphoaqazwlifehxs-auth-token');
     localStorage.removeItem('pending_referral_code');
     localStorage.removeItem('redirect_after_login');
+    clearLocalPlan();
     
     await supabase.auth.signOut();
     window.location.href = '/';

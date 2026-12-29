@@ -220,7 +220,7 @@ export function DashboardSidebar() {
   const [openGroup, setOpenGroup] = useState<string | null>(() => groupForPath(location.pathname));
 
   // ── Financial data (from layout-level FinancialPlanningProvider) ───────────
-  const { inputs, results, projections, hasCalculated } = useFinancialPlanning();
+  const { inputs, results, projections, hasCalculated, isLoading } = useFinancialPlanning();
   const { checklist, ffrProgress } = useFFR(inputs && results ? { inputs, results } : undefined);
 
   const retirementYear = hasCalculated && inputs
@@ -284,7 +284,7 @@ export function DashboardSidebar() {
         {/* ── Score card ──────────────────────────────────────────────────── */}
         <div className="px-3 pt-3 pb-1">
           <Link
-            to="/dashboard/ffr"
+            to={score === null && !isLoading ? '/dashboard/ffr?start=1' : '/dashboard/ffr'}
             className="block rounded-xl p-4 transition-opacity hover:opacity-90"
             style={{ background: CARD_BG }}
           >
@@ -298,7 +298,7 @@ export function DashboardSidebar() {
             <p className="text-lg font-black text-white leading-tight mb-3" style={{ letterSpacing: '-0.02em' }}>
               {retirementLabel ?? (
                 <span className="text-sm font-medium" style={{ color: 'rgba(255,255,255,0.4)' }}>
-                  Complete your plan
+                  {isLoading ? '…' : 'Not set yet'}
                 </span>
               )}
             </p>
@@ -312,8 +312,12 @@ export function DashboardSidebar() {
                 FFR Score
               </p>
               <p className="text-sm font-black text-white">
-                {score !== null ? `${score}` : '—'}
-                <span className="text-xs font-normal" style={{ color: 'rgba(255,255,255,0.4)' }}>/100</span>
+                {score !== null ? (
+                  <>
+                    {score}
+                    <span className="text-xs font-normal" style={{ color: 'rgba(255,255,255,0.4)' }}>/100</span>
+                  </>
+                ) : isLoading ? '…' : 'Check now →'}
               </p>
             </div>
 

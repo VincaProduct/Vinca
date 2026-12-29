@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useCallback, useEffect, useMemo } from 'react';
+import React, { createContext, useContext, useState, useCallback, useEffect, useMemo, useRef } from 'react';
 import { CalculatorInputs, CalculationResults } from '@/types/calculator';
 import {
   FinancialPlanningContextType,
@@ -13,6 +13,7 @@ import {
 import { calculateFinancialFreedom } from '@/utils/calculatorUtils';
 import { useAuth } from '@/contexts/AuthContext';
 import { supabase } from '@/integrations/supabase/client';
+import { PLAN_SAVED_EVENT, readLocalPlan, savePlanToAccount, storeLocalPlan } from '@/lib/savedPlan';
 
 // Re-export FV and CEILING functions for projection calculations
 export function FV(
@@ -79,6 +80,7 @@ const FinancialPlanningContext = createContext<FinancialPlanningContextType | nu
 export function FinancialPlanningProvider({ children }: { children: React.ReactNode }) {
   const { user } = useAuth();
   const [state, setState] = useState<FinancialPlanningState>(initialState);
+  const self = useRef({});
 
   // Generate detailed projections from inputs
   const generateDetailedProjections = useCallback((inputs: CalculatorInputs): DetailedProjection[] => {
@@ -306,22 +308,11 @@ export function FinancialPlanningProvider({ children }: { children: React.ReactN
     }));
 
     // Persist immediately with the fresh computed data (avoids stale closure)
-    localStorage.setItem('financial_calculator_inputs', JSON.stringify(newInputs));
-    localStorage.setItem('financial_calculator_results', JSON.stringify(results));
+    storeLocalPlan(newInputs, results);
+    // The dashboard's header and sidebar keep their own copy: update them too
+    window.dispatchEvent(new CustomEvent(PLAN_SAVED_EVENT, { detail: { inputs: newInputs, from: self.current } }));
 
-    if (user) {
-      try {
-        await supabase.from('user_calculations').upsert({
-          user_id: user.id,
-          calculation_type: 'financial_freedom',
-          inputs: newInputs as unknown as Record<string, unknown>,
-          results: results as unknown as Record<string, unknown>,
-          updated_at: new Date().toISOString(),
-        }, { onConflict: 'user_id,calculation_type' });
-      } catch (error) {
-        console.error('Error saving to database:', error);
-      }
-    }
+    if (user) await savePlanToAccount(user.id, newInputs, results);
   }, [user, generateDetailedProjections, calculateLifestyleData, calculateHealthStressData]);
 
   // Calculate results from current inputs
@@ -388,24 +379,9 @@ export function FinancialPlanningProvider({ children }: { children: React.ReactN
         const results = calculateFinancialFreedom(inputs);
         const projections = generateDetailedProjections(inputs);
 
-        // Persist to localStorage so subsequent loads pick it up
-        localStorage.setItem('financial_calculator_inputs', JSON.stringify(inputs));
-        localStorage.setItem('financial_calculator_results', JSON.stringify(results));
-
-        // Persist to DB if user is already known
-        if (user) {
-          try {
-            await supabase.from('user_calculations').upsert({
-              user_id: user.id,
-              calculation_type: 'financial_freedom',
-              inputs: inputs as unknown as Record<string, unknown>,
-              results: results as unknown as Record<string, unknown>,
-              updated_at: new Date().toISOString(),
-            }, { onConflict: 'user_id,calculation_type' });
-          } catch (error) {
-            console.error('Error saving pending state to database:', error);
-          }
-        }
+        // Persist so subsequent loads pick it up
+        storeLocalPlan(inputs, results);
+        if (user) await savePlanToAccount(user.id, inputs, results);
 
         setState(prev => ({
           ...prev,
@@ -455,13 +431,12 @@ export function FinancialPlanningProvider({ children }: { children: React.ReactN
       }
 
       // Fallback to localStorage
-      const storedInputs = localStorage.getItem('financial_calculator_inputs');
+      const storedInputs = readLocalPlan();
 
       if (storedInputs) {
-        const parsed = JSON.parse(storedInputs) as CalculatorInputs;
         const inputs = {
           ...defaultInputs,
-          ...parsed
+          ...storedInputs
         } as CalculatorInputs;
         const results = calculateFinancialFreedom(inputs);
         const projections = generateDetailedProjections(inputs);
@@ -476,6 +451,8 @@ export function FinancialPlanningProvider({ children }: { children: React.ReactN
           lifestyleData: calculateLifestyleData(inputs, projections, prev.lifestyleShift),
           healthStressData: calculateHealthStressData(inputs, projections, prev.healthCategory),
         }));
+        // Calculated before signing in: keep it in the account from now on
+        if (user) savePlanToAccount(user.id, inputs, results);
         return;
       }
 
@@ -486,6 +463,24 @@ export function FinancialPlanningProvider({ children }: { children: React.ReactN
       setState(prev => ({ ...prev, isLoading: false }));
     }
   }, [user, generateDetailedProjections, calculateLifestyleData, calculateHealthStressData]);
+
+  // Another part of the dashboard saved a new plan: show the same numbers here
+  useEffect(() => {
+    const onSaved = (event: Event) => {
+      const { inputs, from } = (event as CustomEvent).detail as { inputs: CalculatorInputs; from: unknown };
+      if (from === self.current) return;
+      setState(prev => ({
+        ...prev,
+        inputs,
+        results: calculateFinancialFreedom(inputs),
+        projections: generateDetailedProjections(inputs),
+        hasCalculated: true,
+        isLoading: false,
+      }));
+    };
+    window.addEventListener(PLAN_SAVED_EVENT, onSaved);
+    return () => window.removeEventListener(PLAN_SAVED_EVENT, onSaved);
+  }, [generateDetailedProjections]);
 
   // Load data on mount
   useEffect(() => {

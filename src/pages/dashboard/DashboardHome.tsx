@@ -45,7 +45,7 @@ function greeting(name: string): string {
 function DashboardHomeContent() {
   const { user } = useAuth();
   const { count: pendingArticles } = usePendingArticles();
-  const { inputs, results, projections, hasCalculated } = useFinancialPlanning();
+  const { inputs, results, projections, hasCalculated, isLoading } = useFinancialPlanning();
   const { checklist, getNextSteps } = useFFR(
     inputs && results ? { inputs, results } : undefined
   );
@@ -93,7 +93,9 @@ function DashboardHomeContent() {
         {/* ── Greeting ────────────────────────────────────────────────── */}
         <div>
           <h1 className="text-3xl font-bold text-foreground">{greeting(firstName)}</h1>
-          <p className="text-sm text-muted-foreground mt-1">Here's where your plan stands today.</p>
+          <p className="text-sm text-muted-foreground mt-1">
+            {hasCalculated || isLoading ? "Here's where your plan stands today." : 'Start by checking your Financial Freedom Score.'}
+          </p>
         </div>
 
         {/* ── Card 1: Retirement Clock ─────────────────────────────────── */}
@@ -114,7 +116,9 @@ function DashboardHomeContent() {
             Your projected retirement date
           </p>
 
-          {retirementLabel ? (
+          {isLoading ? (
+            <div className="h-12 w-56 animate-pulse rounded-lg bg-white/10" aria-label="Loading your plan" />
+          ) : retirementLabel ? (
             <>
               <p
                 className="text-5xl font-black text-white leading-tight mb-3"
@@ -135,7 +139,7 @@ function DashboardHomeContent() {
                 Fill in 6 numbers. Get your retirement date, your corpus gap, and your FFR score.
               </p>
               <Link
-                to="/dashboard/ffr"
+                to="/dashboard/ffr?start=1"
                 className="inline-block px-5 py-2.5 rounded-lg text-sm font-bold transition-opacity hover:opacity-90"
                 style={{ background: GREEN, color: 'white' }}
               >
@@ -151,7 +155,9 @@ function DashboardHomeContent() {
             Financial freedom readiness
           </p>
 
-          {score !== null ? (
+          {isLoading ? (
+            <div className="h-16 w-36 animate-pulse rounded-lg bg-muted" aria-label="Loading your score" />
+          ) : score !== null ? (
             <>
               {/* Score number */}
               <div className="flex items-end gap-2">
@@ -186,16 +192,19 @@ function DashboardHomeContent() {
               </div>
             </>
           ) : (
-            <div className="space-y-3">
-              <p className="text-3xl font-black text-foreground">—/100</p>
-              <p className="text-sm text-muted-foreground leading-relaxed">
-                Your score measures how ready you are for financial freedom across 5 dimensions.
+            <div>
+              <p className="text-2xl font-black leading-tight text-foreground" style={{ letterSpacing: '-0.02em' }}>
+                Know your Financial Freedom Score
+              </p>
+              <p className="mt-2 text-sm text-muted-foreground leading-relaxed">
+                You haven't checked your score yet. Enter a few numbers to see where you stand, out of 100.
               </p>
               <Link
-                to="/dashboard/ffr"
-                className="inline-block text-sm font-semibold text-primary hover:underline"
+                to="/dashboard/ffr?start=1"
+                className="mt-5 inline-flex min-h-[44px] w-full items-center justify-center rounded-lg px-5 text-sm font-bold text-white transition-opacity hover:opacity-90 sm:w-auto"
+                style={{ background: '#0F6E56' }}
               >
-                Calculate my readiness score →
+                Check my score →
               </Link>
             </div>
           )}
