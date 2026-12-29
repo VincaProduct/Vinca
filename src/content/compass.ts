@@ -47,7 +47,7 @@ export const COMPASS_QUESTIONS: { key: keyof CompassAnswers; question: string; o
   {
     key: 'investable_amount',
     question: 'How much are you ready to invest?',
-    options: ['₹25,000+/month via SIP', '₹10 lakh+ as a lump sum', 'Both', BELOW_MINIMUM],
+    options: ['₹20,000+/month via SIP', '₹5 lakh+ as a lump sum', 'Both', BELOW_MINIMUM],
   },
   {
     key: 'concern',
