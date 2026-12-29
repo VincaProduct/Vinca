@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Settings2, X, ChevronDown, ArrowRight } from 'lucide-react';
@@ -778,6 +778,17 @@ function FFRContent() {
   const [editedInputs, setEditedInputs] = useState<CalculatorInputs | null>(null);
   const [activeChapter, setActiveChapter] = useState(0);
 
+  // "Check my score" on the dashboard opens the form straight away
+  const [searchParams, setSearchParams] = useSearchParams();
+  useEffect(() => {
+    if (isLoading || !searchParams.has('start')) return;
+    setSearchParams({}, { replace: true });
+    if (!hasCalculated) {
+      setEditedInputs({ ...defaultInputs });
+      setIsEditOpen(true);
+    }
+  }, [isLoading, hasCalculated, searchParams, setSearchParams]);
+
   const chapterRefs = [
     useRef<HTMLElement | null>(null),
     useRef<HTMLElement | null>(null),
@@ -808,7 +819,7 @@ function FFRContent() {
     if (!editedInputs) return;
     await setInputs(editedInputs);
     setIsEditOpen(false);
-    toast.success('Plan updated');
+    toast.success(hasCalculated ? 'Plan updated' : 'Your score is ready');
   };
 
   // scrollMarginTop accounts for sticky nav (~50px) + compact header (~56px)
@@ -854,7 +865,7 @@ function FFRContent() {
         </Button>
       </DialogTrigger>
       <DialogContent className="max-w-[95vw] sm:max-w-2xl max-h-[90vh] overflow-y-auto">
-        <DialogHeader><DialogTitle>Edit Financial Plan</DialogTitle></DialogHeader>
+        <DialogHeader><DialogTitle>{hasCalculated ? 'Edit Financial Plan' : 'Check your Financial Freedom Score'}</DialogTitle></DialogHeader>
         <div style={{ marginTop: 16 }}>
           {editedInputs && (
             <TimelineCalculatorForm
@@ -902,8 +913,9 @@ function FFRContent() {
             </div>
           ) : (
             <div style={{ background: 'var(--ui-surface)', borderRadius: 16, boxShadow: '0 2px 16px rgba(0,0,0,0.06)', padding: 40, textAlign: 'center' }}>
-              <p style={{ color: 'var(--ui-text-faint)', fontSize: 15, marginBottom: 16 }}>No plan yet. Enter your details to get started.</p>
-              {editBtn}
+              <p style={{ color: 'var(--ui-text-faint)', fontSize: 15, marginBottom: 16 }}>You haven't checked your score yet. Enter a few numbers to see where you stand, out of 100.</p>
+              {/* The dialog itself lives in the header button above */}
+              <Button onClick={handleOpenEdit}>Check my score</Button>
             </div>
           )}
         </section>

@@ -88,8 +88,8 @@ const AuthPage = () => {
     } else if (sessionStorage.getItem('auth_context_blog')) {
       leadSource = 'Blog Article';
     } else {
-      // Fall back to UTM source captured from the URL they arrived on
-      leadSource = localStorage.getItem('utm_source') || 'Website Signup';
+      // The ad or link they came from goes to UTM Source (lib/adAttribution)
+      leadSource = 'Website Signup';
     }
     localStorage.setItem('pending_lead_source', leadSource);
 

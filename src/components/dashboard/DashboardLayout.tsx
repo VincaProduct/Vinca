@@ -28,7 +28,7 @@ const TEAL       = '#5DCAA5';
 // ── Mobile score header ───────────────────────────────────────────────────────
 
 function MobileScoreHeader() {
-  const { inputs, results, projections, hasCalculated } = useFinancialPlanning();
+  const { inputs, results, projections, hasCalculated, isLoading } = useFinancialPlanning();
   const { checklist } = useFFR(inputs && results ? { inputs, results } : undefined);
   const { user, signOut } = useAuth();
   const navigate = useNavigate();
@@ -37,7 +37,7 @@ function MobileScoreHeader() {
   const retirementYear = hasCalculated && inputs
     ? new Date().getFullYear() + inputs.yearsForSIP + inputs.waitingYearsBeforeSWP
     : null;
-  const retirementLabel = retirementYear ? `Jan ${retirementYear}` : '—';
+  const retirementLabel = retirementYear ? `Jan ${retirementYear}` : isLoading ? '…' : 'Not set yet';
 
   const score =
     hasCalculated && inputs && results && projections.length > 0
@@ -78,12 +78,12 @@ function MobileScoreHeader() {
         </div>
 
         {/* FFR Score */}
-        <Link to="/dashboard/ffr" className="text-center" onClick={() => setMenuOpen(false)}>
+        <Link to={score === null && !isLoading ? '/dashboard/ffr?start=1' : '/dashboard/ffr'} className="text-center" onClick={() => setMenuOpen(false)}>
           <p className="text-[9px] font-bold tracking-widest uppercase" style={{ color: TEAL }}>
             FFR Score
           </p>
           <p className="text-sm font-bold text-white leading-snug">
-            {score !== null ? `${score}/100` : '—/100'}
+            {score !== null ? `${score}/100` : isLoading ? '…' : 'Check now →'}
           </p>
         </Link>
 
