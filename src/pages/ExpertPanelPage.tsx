@@ -16,14 +16,13 @@ import Footer from '@/components/Footer';
 import FeaturedExperts from '@/components/experts/FeaturedExperts';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/contexts/AuthContext';
+import { EXPERT_APPLY_PATH, markExpertSignup } from '@/lib/expertSignup';
 
 /**
  * Public Expert Panel page: what the panel is, what members get,
  * and how to apply. Applying uses the normal sign-in (/auth), the same one the
  * team and admins use, then continues inside the dashboard.
  */
-
-const APPLY_PATH = '/dashboard/expert-panel';
 
 const BENEFITS = [
   {
@@ -70,10 +69,10 @@ const ExpertPanelPage = () => {
   // Same sign-in as everyone else; after signing in the visitor lands on the apply step
   const handleApply = () => {
     if (user) {
-      navigate(APPLY_PATH);
+      navigate(EXPERT_APPLY_PATH);
       return;
     }
-    localStorage.setItem('redirect_after_login', APPLY_PATH);
+    markExpertSignup();
     navigate('/auth');
   };
 

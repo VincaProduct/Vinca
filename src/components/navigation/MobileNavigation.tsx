@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/contexts/AuthContext";
+import { markMenuSignIn } from "@/lib/expertSignup";
 import ThemeToggle from "@/components/ThemeToggle";
 import { Calculator, ChevronDown, BookOpen, CalendarDays, Scale } from "lucide-react";
 
@@ -18,9 +19,7 @@ const MobileNavigation = ({ scrollToSection }: MobileNavigationProps) => {
 
   const handleSignInClick = () => {
     setIsMenuOpen(false);
-    if (window.location.pathname.startsWith('/blog/')) {
-      sessionStorage.setItem('auth_context_blog', JSON.stringify({ title: document.title }));
-    }
+    markMenuSignIn();
     navigate('/auth');
   };
 

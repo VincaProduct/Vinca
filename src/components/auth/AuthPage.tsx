@@ -2,6 +2,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { Navigate, useSearchParams } from 'react-router-dom';
 import { useState, useEffect } from 'react';
 import { useToast } from '@/hooks/use-toast';
+import { isExpertSignup } from '@/lib/expertSignup';
 import { inAppBrowser, phoneOs, continueInRealBrowser, restoreHandoff, showHandoffInAddress } from '@/lib/inAppBrowser';
 
 const GoogleIcon = () => (
@@ -81,7 +82,9 @@ const AuthPage = () => {
     // Determine lead source — specific on-site context takes priority over UTM.
     // Read fresh: a handoff from the app's browser may have just restored it.
     let leadSource: string;
-    if (sessionStorage.getItem('ffr_pending_state')) {
+    if (isExpertSignup()) {
+      leadSource = 'Expert Panel';
+    } else if (sessionStorage.getItem('ffr_pending_state')) {
       leadSource = 'Calculator';
     } else if (sessionStorage.getItem('auth_context_booked') === 'true' || sessionStorage.getItem('auth_context_consultation') === 'true') {
       leadSource = 'Compass Call';
